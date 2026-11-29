@@ -15,10 +15,90 @@ body.playing #district{top:112px;bottom:auto;left:50%;right:auto;transform:trans
 .departure select:focus-visible{outline:3px solid #f87c40;outline-offset:3px}
 @media(max-width:750px){.departure{width:238px;margin:18px 0 14px}.departure select{font-size:13px}}
 
-.graphics-setting{display:flex;align-items:center;gap:8px;padding:5px 9px;background:#fff5e8e8;border:1px solid #082e4326;border-radius:8px;font-size:11px;font-weight:700;color:var(--navy)}
-.graphics-setting select{background:transparent;border:0;color:inherit;font:inherit;padding:5px 0;cursor:pointer}
-.graphics-setting select:focus-visible{outline:2px solid #087688;outline-offset:2px}
-@media(max-width:750px){.top-actions{gap:6px}.graphics-setting{flex-direction:column;gap:0;align-items:flex-start;padding:3px 6px}.graphics-setting span{font-size:8px}.graphics-setting select{padding:1px 0}}
+.graphics-setting {
+  position: relative;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 5px 28px 5px 12px;
+  color: var(--navy);
+  background: #fff4dcef;
+  border: 1px solid #082e4340;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #082e4317;
+  cursor: pointer;
+}
+.graphics-setting span { font: 700 10px/1.15 Arial, sans-serif; }
+.graphics-setting select {
+  appearance: none;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 800 14px/1.25 Arial, sans-serif;
+  cursor: pointer;
+}
+.graphics-setting::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 44%;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.graphics-setting:focus-within { outline: 3px solid #087688; outline-offset: 2px; }
+.graphics-setting select:focus { outline: none; }
+.menu-layout { display: contents; }
+
+@media (max-width: 750px), (max-height: 540px) {
+  .top-actions { gap: 6px; }
+  .menu-layout:has(#menu:not(.hidden)) {
+    position: absolute;
+    inset: 66px 0 54px;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 12px 7vw 14px;
+  }
+  #menu { position: static; flex: none; }
+  .menu-shade { position: fixed; z-index: -1; }
+  .menu-content { position: static; width: min(86vw, 320px); }
+  .menu-content h1 { font-size: clamp(52px, min(17vw, 10vh), 80px); margin-top: 12px; }
+  .menu-content .subtitle { margin-top: 10px; }
+  .menu-content :is(.departure,.primary,.secondary,.record) { width: 100%; }
+  .menu-content .departure { margin: 13px 0 10px; }
+  .menu-content .primary { padding: 11px 18px; }
+  .menu-content .secondary { padding: 12px 0; min-height: 44px; }
+  .menu-content .record { display: flex; padding-top: 8px; }
+  #menu:not(.hidden) + #district {
+    position: static;
+    flex: none;
+    width: min(86vw, 320px);
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+  #menu:not(.hidden) + #district b { font-size: 16px; margin: 3px 0; }
+  #menu:not(.hidden) + #district > span { display: block; font-size: 11px; }
+  #menu:not(.hidden) + #district .district-track { margin-top: 6px; }
+}
+@media (min-width: 751px) and (max-height: 540px) {
+  .menu-layout:has(#menu:not(.hidden)) { inset: 86px 0 66px; }
+}
+@media (max-width: 360px) {
+  header { padding-inline: 10px; }
+  header a { gap: 6px; }
+  .graphics-setting { padding-left: 8px; }
+}
 
 #world { touch-action: none; }
 body.playing :is(#hud, #district, #powerHud, footer, header) { pointer-events: none; }
