@@ -14,7 +14,7 @@ Per il sorgente separato, servi la cartella `dist` con un server HTTP statico. N
 - Spazio / W / freccia su: salta casse di frutta o di pesce, pizze, sacchi e buche.
 - S / freccia giù: scivola sotto il bucato.
 - P / Esc: pausa e riprendi.
-- Su telefono: scorri nelle quattro direzioni o usa i pulsanti touch.
+- Sul telefono scorri sulla pista verso destra o sinistra per spostarti di una corsia, verso l’alto per saltare e verso il basso per scivolare. Il comando scatta mentre il dito è ancora sullo schermo.
 
 I motorini, le sedie e i carretti si evitano cambiando corsia. Raccogli le fette dorate e sfiora i motorini per aumentare il moltiplicatore. Scegli la partenza nel menu. Ogni 450 metri cambia il quartiere e ogni giro di 2.700 metri li attraversa tutti e sei. RIPROVA rimescola le cinque tappe successive. Le scie di pizza indicano una corsia libera. Alcune disegnano un arco da seguire saltando. La velocità aumenta gradualmente senza un tetto massimo; le ondate diventano più ravvicinate.
 
