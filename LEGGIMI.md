@@ -1,6 +1,6 @@
 # NAPOLI RUN — Motorini Madness
 
-Un endless runner 3D tra Via Toledo, Quartieri Spagnoli, Lungomare Caracciolo, Spaccanapoli, Piazza del Plebiscito e Porta Nolana. Gli otto tipi di motorini, i personaggi e gli edifici sono realizzati con geometrie procedurali. Il murale di Diego è un ritratto dipinto originale generato per questo gioco.
+Un endless runner 3D tra Via Toledo, Quartieri Spagnoli, Lungomare Caracciolo, Spaccanapoli, Piazza del Plebiscito e Porta Nolana. Gli otto tipi di motorini e gli edifici sono realizzati con geometrie procedurali. Il protagonista e gli NPC combinano volti anatomici, abiti modellati e articolazioni. Il murale di Diego è un ritratto dipinto originale generato per questo gioco.
 
 ## Giocare subito
 
@@ -50,3 +50,7 @@ I dettagli sull’immagine generata e il prompt sono in `ASSETS.md`.
 Via Toledo: undici tipi di vetrine, con MINISO e i pupazzi, Intesa Sanpaolo con bancomat, Leopoldo Infante e i dolci, KIKO e i cosmetici, oltre a ZARA, H&M, Bershka, ottica, calzature e bar. Galleria Umberto I stilizzata. Quartieri Spagnoli: facciate ravvicinate, bucato, bandiere azzurre con N circolare, piazzetta di Diego e due murales reali di Totò su lati opposti: il ritratto e **A Matt’!!**, la carta del re di denari firmata MR PENCIL. Lungomare: pizzerie, dehors e tre grandi alberghi distinti ispirati a **Grand Hotel Vesuvio**, **Royal Continental** ed **Excelsior**, una volta ciascuno per passaggio, oltre al singolo Castel dell’Ovo sulla destra. Spaccanapoli: pietra, librerie, cornicelli, botteghe, bancarelle e guglia. Il percorso è una ricostruzione arcade ispirata ai luoghi, non una mappa fedele.
 
 In Piazza del Plebiscito corri tra Palazzo Reale, le due statue equestri e il colonnato di San Francesco di Paola. A Porta Nolana passi sotto l’arco, fra le torri di piperno e i banchi con alici, cozze e polpi. Il selciato usa una texture di basoli da 2.048 × 2.048 pixel, con una mappa delle normali della stessa risoluzione per far risaltare le fughe alla luce del sole. Il fondale del golfo distingue il Monte Somma dal Gran Cono. Nel menu **Grafica**, Auto segue la densità dello schermo e applica almeno 1,25× di campionamento quando il budget 4K UHD lo consente. Ultra punta al 125% della densità nativa, con un minimo richiesto di 2×, e può arrivare a 5.120 × 2.880 pixel interni in formato 16:9. Leggera limita il campionamento a 1,25× e al numero di pixel del Full HD. La risoluzione effettiva dipende dalla finestra e dai limiti WebGL. Puoi cambiare profilo durante la corsa e il browser ricorda la scelta.
+
+## Protagonista e abitanti
+
+Il corridore con la maglia numero 10 piega anche gomiti, ginocchia e caviglie. I dodici profili degli abitanti combinano otto volti, corporature, carnagioni, capelli e abiti. I venditori indossano il grembiule, i turisti sollevano il telefono e i guidatori siedono sul motorino con il casco. Il gioco usa modelli semplificati per le figure lontane e passa al dettaglio completo quando si avvicinano.

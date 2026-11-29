@@ -108,3 +108,10 @@ Le geometrie della basilica, del colonnato, delle statue equestri, del Palazzo R
 Le immagini originali elencate qui in `dist/assets/` sono state disegnate per il gioco e distribuite con la sua licenza MIT. `basoli.webp` è una texture ripetibile da 2.048 × 2.048 pixel, `pescheria.webp` è un’insegna illustrata da 1.024 × 576 pixel e `somma-vesuvio.webp` è un panorama a strati da 2.048 × 448 pixel.
 
 La mappa di rilievo `basoli-normali.webp` e le texture `asfalto.webp`, `intonaco.webp`, `increspature.webp` e `nubi.webp` sono state generate proceduralmente per il gioco. `finestra.webp`, `vetrina.webp` e `maglia-dieci.webp` sono disegni originali. Anche queste risorse sono distribuite con la licenza MIT del gioco.
+
+
+## Volti e abiti dei personaggi
+
+La risorsa `dist/assets/volti.json` deriva dalla testa della mesh hm08 di MakeHuman e dai suoi morph anatomici. La mesh è stata ritagliata e semplificata a 2.727 triangoli per volto. Gli otto volti condividono la topologia. Il file include anche le superfici di riferimento per le acconciature e i punti di attacco per occhi e sopracciglia. Mesh e morph originali sono stati rilasciati in CC0. I crediti indicati nei file sorgente comprendono Manuel Bastioni per i morph, Data Collection AB, Joel Palmius e Jonas Hauquier. [Mesh e dichiarazione CC0](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) · [Morph MakeHuman](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/targets) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+
+Corpi vestiti, accessori, acconciature, pose e animazione sono stati realizzati per Napoli Run. Le texture originali `tessuto-lino.webp` e `tessuto-righe.webp` da 1.024 × 512 pixel sono distribuite con la licenza MIT del gioco.
