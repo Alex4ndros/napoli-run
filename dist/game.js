@@ -55,10 +55,10 @@ function surfaceTexture(url, {repeat=false, color=true}={}) {
 }
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
-const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9dddec); scene.fog = new THREE.Fog(0xb0dfe5,80,210);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9dddec); scene.fog = new THREE.Fog(0xb0dfe5,32,175);
 const camera = new THREE.PerspectiveCamera(56,innerWidth/innerHeight,.1,270);
-scene.add(new THREE.HemisphereLight(0xe3f1ff,0xc49e86,1.38));
-const sun = new THREE.DirectionalLight(0xffe5bc,2.48);
+scene.add(new THREE.HemisphereLight(0xcce7ff,0xffb386,1.54));
+const sun = new THREE.DirectionalLight(0xffdfae,2.97);
 sun.position.set(-26,35,6);
 sun.target.position.set(0,0,-12);
 sun.castShadow=true;
@@ -205,6 +205,15 @@ function human(parent,color,older=false,role='casual',seed=sceneryOffset+pedestr
     return root;
   });
 }
+function glowMaterial(){
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const ctx=c.getContext('2d'),gradient=ctx.createRadialGradient(32,32,1,32,32,32);
+  gradient.addColorStop(0,'#fffada');gradient.addColorStop(.24,'#ffd57da0');gradient.addColorStop(1,'#ffb94100');
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,64,64);
+  const m=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),blending:THREE.AdditiveBlending,depthWrite:false});
+  sharedMaterials.add(m);return m;
+}
+const headlight=glowMaterial();
 function scooter(p,variant=0){const g=group(p);const colors=[0xef6d4e,0x4bb8b4,0xf7c946,0x6cbad3,0xf4eee0,0xa5a2d6,0x74b46e,0xdc827a];const c=colors[variant%8];shadow(g,.9,1.65);
   const wheels=[];for(const z of [-.85,.85]){const wg=group(g);wg.position.set(0,.43,z);const wheel=cyl(wg,0x24313b,0,0,0,.36,.21);wheel.rotation.z=Math.PI/2;const hub=cyl(wg,0xe4e8df,.12,0,0,.18,.04);hub.rotation.z=Math.PI/2;for(let n=0;n<3;n++){const spoke=box(wg,0x7b9298,.15,0,0,.025,.035,.5);spoke.rotation.x=n*Math.PI/3;}wheels.push(wg);}g.userData.wheels=wheels;
   const enamel=new THREE.MeshStandardMaterial({color:c,roughness:.28,metalness:.18});
@@ -254,11 +263,27 @@ function scooter(p,variant=0){const g=group(p);const colors=[0xef6d4e,0x4bb8b4,0
     }
     return rider;
   });
+  const light=new THREE.Sprite(headlight);
+  light.position.set(0,1.45,.995);light.scale.setScalar(1.35);g.add(light);
   g.userData.rider=rider;g.userData.variant=variant;return g;
 }
 
 const runner=group();runner.position.set(0,0,PLAYER_Z);const runnerShadow=shadow(runner,.6,.43);const body=group(runner);body.rotation.y=Math.PI;
 const athlete=cast.avatar(body,{role:'runner',index:0,color:0x087f9d,hat:'cap'});
+// Knitted fan scarf with an articulated free end.
+const scarf=group(athlete.chest);
+scarf.position.set(0,.764,0);
+ball(scarf,0x04bfed,0,0,0,.197,.39,.91);
+const links=[];
+let knot=group(scarf);
+knot.position.set(-.115,.012,-.12);
+for(let i=0;i<10;i++){
+  const link=group(knot);
+  link.position.z=i?-.096:0;
+  box(link,i%4===2||i===9?0xfff9df:0x02b5e5,0,0,-.048,.137,.032,.106);
+  links.push(link);knot=link;
+}
+for(let i=-2;i<=2;i++)box(knot,0xfff5dc,i*.03,0,-.139,.016,.018,.1);
 runner.traverse(o=>{if(o.isMesh)o.castShadow=true;});runnerShadow.castShadow=false;
 const shield = new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xffce56,wireframe:true,transparent:true,opacity:.26}));shield.scale.set(1.18,1.6,1.18);shield.position.y=1.2;runner.add(shield);shield.visible=false;
 const auraPizza=pizza(runner,0,1.1,0,1.1);auraPizza.visible=false;
@@ -466,8 +491,54 @@ const toledoShops=[
   {name:'CALZATURE',kind:'shoes',bg:'#9e583d',fg:'#fff3da'},
   {name:'SFUGLIATELLE',kind:'pastry',bg:'#a9543b',fg:'#fff1dc'}
 ];
-function retailFacade(p,side,z,seed,tall){const g=group(p);g.position.set(side*8,0,z);g.rotation.y=side===-1?Math.PI/2:-Math.PI/2;const shop=toledoShops[((seed%toledoShops.length)+toledoShops.length)%toledoShops.length],brand=shop.name,h=tall?8.5+(seed%2)*2:4.5;p.userData.shops??=[];p.userData.shops.push(brand);
-  box(g,seed%2?0xf1d4ae:0xeddcbd,0,h/2,-2.2,8.7,h,4.5).material=plasterMaterial(seed%2?0xf1d4ae:0xeddcbd);box(g,0xf8e8ca,0,h+.12,-2.2,9,.24,4.7);box(g,0x304c51,0,1.65,.06,8.2,3.2,.09);
+// Meshes baked by tools/garden.py. Share buffers across recycled sections.
+const garden={};
+for(const [name,[positions,indices,ranges]] of Object.entries(await (await fetch('./assets/giardino.json')).json())){
+  const geo=new THREE.BufferGeometry(), colors=new Float32Array(positions.length);
+  let i=0;
+  for(const [end,hex] of ranges){
+    const tint=new THREE.Color(hex);
+    while(i<end)tint.toArray(colors,3*i++);
+  }
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+  geo.setIndex(indices);geo.computeVertexNormals();
+  primitiveGeometries.add(geo);garden[name]=geo;
+}
+function plant(g,name,x,z,size,angle){
+  const tree=new THREE.Mesh(garden[name],cityColors);
+  tree.scale.setScalar(size);tree.rotation.y=angle;
+  tree.position.set(x,.17,z);tree.castShadow=true;g.add(tree);
+}
+function festone(g,z,height){
+  // Segmented catenary with brass sockets and alternating cloth pennants.
+  const y=x=>height+.023*x*x;
+  for(let i=-8;i<8;i++){
+    const x=i+.5;
+    const wire=box(g,0x26373e,x,y(x),z,1.08,.032,.032);
+    wire.rotation.z=Math.atan(.046*x);
+    const flag=mesh(coneGeo,i%2?0x00bfea:0xfff6d8,x,y(x)-.35,z,.38,.69,.07,g);
+    flag.rotation.z=Math.PI+.1*Math.sin(i+z);
+    ball(g,0xffdc86,i,y(i)-.065,z,.078,1.35);
+  }
+}
+function terrazzo(g,x,y,seed){
+  const iron=0x203d40;
+  for(const side of [-1,1]){
+    box(g,seed%2?0x327468:0x355468,x+side*1.04,y,.15,.42,1.64,.11);
+    box(g,iron,x+side*.92,y-.48,.56,.045,.78,.85);
+  }
+  box(g,0xf6d8a9,x,y-.9,.53,2.1,.16,1.03).castShadow=true;
+  for(const h of [-.66,-.12])box(g,iron,x,y+h,.98,1.95,.052,.045);
+  for(let j=-4;j<=4;j++)box(g,iron,x+j*.23,y-.45,.98,.036,.75,.036);
+  box(g,0xb14e36,x,y-.32,1.08,1.16,.27,.25);
+  for(let j=-2;j<=2;j++){
+    ball(g,0x357044,x+j*.23,y-.12,1.09,.175,.94);
+    ball(g,seed%3?0xff4161:0xffb5c6,x+j*.23,y-.06+.06*Math.cos(j*2),1.21,.103);
+  }
+}
+function retailFacade(p,side,z,seed,tall){const g=group(p);g.position.set(side*8,0,z);g.rotation.y=side===-1?Math.PI/2:-Math.PI/2;const shop=toledoShops[((seed%toledoShops.length)+toledoShops.length)%toledoShops.length],brand=shop.name,h=tall?10.3+(seed%3)*2.7:7.6;p.userData.shops??=[];p.userData.shops.push(brand);
+  box(g,[0xd77b58,0xffce81,0xe29b77,0xffe6bd,0xd3a578][seed%5],0,h/2,-2.2,8.7,h,4.5).material=plasterMaterial([0xd77b58,0xffce81,0xe29b77,0xffe6bd,0xd3a578][seed%5]);box(g,0xf8e8ca,0,h+.12,-2.2,9,.24,4.7);box(g,0x304c51,0,1.65,.06,8.2,3.2,.09);
   for(const x of [-3,-1.5,0,1.5,3]){box(g,0x8ac5ca,x,1.55,.12,1.3,2.75,.05).material=shopGlassMat;box(g,0xd4bd97,x-.71,1.7,.16,.12,3.4,.14);box(g,0xdef4e8,x,2.78,.16,1.15,.035,.02);}
   for(const x of [-2.3,2.3]){box(g,0xd4a261,x,.24,.38,1.1,.25,.7);
     if(shop.kind==='fashion'){ball(g,0xf4e5d0,x,2.1,.26,.15);box(g,seed%2?0x1aa5c5:0xe99870,x,1.52,.24,.48,.85,.14);box(g,0x294d62,x-.13,.81,.24,.16,.57,.13);box(g,0x294d62,x+.13,.81,.24,.16,.57,.13);}
@@ -481,6 +552,13 @@ function retailFacade(p,side,z,seed,tall){const g=group(p);g.position.set(side*8
   sign(g,brand,0,3.8,.14,8,.8,shop.bg,shop.fg);
   for(const y of [4.4,h-.35])box(g,0xd7b78c,0,y,.08,8.9,.18,.25);for(const x of [-4.1,4.1])box(g,0xf9e6c4,x,h/2,.12,.25,h,.25);
   for(let y=5.25;y<h-.5;y+=2.7)for(const x of [-2.7,0,2.7]){box(g,0x425f68,x,y,.04,1.35,1.6,.08).material=windowMat;box(g,0xe6c59a,x,y-.86,.15,1.65,.12,.22);box(g,0xf7e8c9,x,y,.15,.07,1.6,.1);box(g,0xd0b28b,x,y+.86,.15,1.65,.15,.25);for(const dx of [-.76,.76])box(g,0xf9e6c4,x+dx,y,.14,.09,1.8,.16);}
+  for(const x of [-2.7,0,2.7]){
+    if(seed%3===0?x===0:x!==0)terrazzo(g,x,5.25,seed);
+  }
+  if(h>10)terrazzo(g,0,7.95,seed+1);
+  box(g,0xfce6be,0,h-.3,.24,9,.25,.58).castShadow=true;
+  box(g,0xb66042,0,h+.31,-2,9.12,.15,5);
+  if(seed%2)plant(g,'limone',-3.85,1.89,.88,seed);
   // Projecting shop sign faces the approaching player and stays above the pavement.
   sign(p,brand,side*7.7,3.7,z+4.35,2.8,.72,shop.bg,shop.fg);
   if(shop.kind==='pastry'||shop.kind==='cafe'){for(let n=0;n<6;n++){const aw=box(g,n%2?0xf7dfb6:0x23938b,-3.7+n*1.45,3.15,.75,1.4,.09,1.5);aw.rotation.x=.12;}cafeTable(p,side*6.7,z,seed);}
@@ -667,10 +745,7 @@ function plazaSegment(parent, local, seed) {
   } else {
     for (const side of [-1,1]) {
       if ((seed+side)%4===0) {
-        const tree = group(parent);
-        tree.position.set(side*9,0,0);
-        cyl(tree,0x7b6951,0,2.1,0,.26,4.2);
-        for (const dx of [-1.2,0,1.2]) ball(tree,0x668461,dx,4.6-Math.abs(dx)*.3,0,1.8,.86);
+        plant(parent,'pino',side*9,0,1,seed);
         cafeTable(parent,side*7,-4,seed);
       } else palaceWing(parent,side,seed);
     }
@@ -766,8 +841,11 @@ function marketSegment(parent, local, seed) {
 
 function buildSegment(g,idx,zone){g.userData.zone=zone;g.userData.shops=[];const course=g.userData.courseDistance??idx*18;const seed=Math.floor(Math.max(0,course)/18)+sceneryOffset;const local=course%districtLength;const landmark=Math.abs(local-180)<8;g.userData.hotel=zone===2?({126:'vesuvio',270:'royal',378:'excelsior'}[local]||null):null;g.userData.plazaSides=zone===1?((local>=36&&local<=90)||(local>=108&&local<=180)?[-1]:local>=252&&local<=306?[1]:[]):zone===3&&local>=252&&local<=324?[1]:[];g.userData.plaza=g.userData.plazaSides.includes(-1);g.userData.landmark=landmark?(zone===2?'castle':zone===1?'diego':zone===3?'church':'galleria'):null;g.userData.toto=zone===1&&(Math.abs(local-90)<8||Math.abs(local-306)<8)?(local<150?'left':'right'):null;g.userData.signature=['shopping','vicoli','promenade','botteghe','piazza','mercato'][zone];
   if (zone === 4 || zone === 5) {
-    if (zone === 4) plazaSegment(g,local,seed);
-    else marketSegment(g,local,seed);
+    if (zone === 4) {
+      plazaSegment(g,local,seed);
+      if(local>=36&&local<=108&&seed%2)plant(g,'limone',-6.6,0,1.1,seed);
+    }
+    else {marketSegment(g,local,seed);if(seed%4===1)festone(g,-2,6.1);}
     batchStatic(g);
     return;
   }
@@ -792,6 +870,9 @@ function buildSegment(g,idx,zone){g.userData.zone=zone;g.userData.shops=[];const
   }
   if(zone===1&&seed%2===0){box(g,0x5f6055,0,7.1,-5,12,.025,.025);for(let n=0;n<6;n++){const cloth=box(g,[0xf9e8c6,0x3fa3c3,0xe47b61,0xf1bc52][n%4],-4+n*1.6,6.65-Math.sin(n)*.15,-5,.75,1,.035);cloth.rotation.z=Math.sin(n)*.1;}}
   if(zone===1&&seed%3===0){flag(g,-5.6,4.4,3,true);flag(g,5.6,5.4,0,true);for(let n=0;n<8;n++){const pennant=mesh(coneGeo,n%2?0x06a4cc:0xfff0cd,-4+n*1.15,8,-2,.32,.55,.035,g);pennant.rotation.z=Math.PI;}sign(g,'FORZA NAPOLI',5.65,4.2,-1,3.7,.65,'#049ac2','#fff1ce','',-Math.PI/2);}
+  if((zone===0||zone===3)&&seed%3===1)festone(g,2,6.65);
+  if(zone===2&&seed%4===2)plant(g,'pino',6.27,1,.92,seed);
+  if(zone===1&&seed%3===1)plant(g,'limone',-5.62,-2,.72,seed);
   if(zone===2&&landmark)castelOvo(g);
   if(zone!==0&&zone!==2&&seed%5===0&&!(zone===1&&(landmark||g.userData.toto))){const stall=group(g);stall.position.set(-6.2,0,5.8);box(stall,0x249b88,0,.8,0,1.5,1.3,2);box(stall,0xfbd457,0,1.5,0,1.7,.15,2.2);for(let n=0;n<8;n++)ball(stall,0xffd246,-.35+(n%2)*.7,1.7+(n%3)*.06,-.65+Math.floor(n/2)*.43,.17,.8);sign(stall,'LIMONATA',.9,2.6,0,2.6,.8,'#ffe39c','#187c72','A COSCE APERTE',-Math.PI/2);const vendor=human(stall,0xf5efe0,false,'vendor');vendor.position.set(-.2,.1,-1.2);vendor.scale.setScalar(.8);}
   if(zone===0&&seed%7===2){const performer=human(g,0x4b6571,false,'musician');performer.position.set(-5.5,.2,0);performer.rotation.y=1.1;const sax=cyl(performer,0xecc059,.32,1.2,.3,.08,.65);sax.rotation.z=.45;ball(performer,0xecc059,.48,.96,.3,.15,.7);sign(g,'NU CAFÈ E NA CANZONE',-5.62,2.6,-1,2.8,.6,'#f6dc9e','#6d5b43','',Math.PI/2);}
@@ -896,7 +977,10 @@ function createObstacle(type,lane,z,variant=0){let g;
   }
   g.position.set(lanes[lane],0,z);const o={type,lane,z,mesh:g,passed:false,variant,driveSpeed:type==='scooter'?7+variant*.5:0};objects.push(o);return o;
 }
-function createCoin(lane,z,y=1.1){const g=slice(scene);g.position.set(lanes[lane],y,z);objects.push({type:'coin',lane,z,mesh:g,passed:false,baseY:y});}
+const sliceTemplate=slice(scene);
+batchStatic(sliceTemplate);scene.remove(sliceTemplate);
+for(const part of sliceTemplate.children)primitiveGeometries.add(part.geometry);
+function createCoin(lane,z,y,order){const g=sliceTemplate.clone();scene.add(g);g.position.set(lanes[lane],y,z);objects.push({type:'coin',order,lane,z,mesh:g,passed:false,baseY:y});}
 function createPower(key,lane,z){const g=group();const def=powerDefs[key];const orb=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,1),new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:.4,transparent:true,opacity:.55,roughness:.3}));g.add(orb);const ring=new THREE.Mesh(new THREE.TorusGeometry(.8,.045,6,24),material(def.color));ring.rotation.x=.3;g.add(ring);sign(g,def.icon,0,0,.7,.75,.75,'#fff2da','#153947');g.position.set(lanes[lane],1.6,z);objects.push({type:'power',key,lane,z,mesh:g,passed:false,baseY:1.6});}
 function removeObject(o){scene.remove(o.mesh);disposeSegment(o.mesh);const i=objects.indexOf(o);if(i>=0)objects.splice(i,1);}
 function burst(x,y,z,color=0xffc34d,n=14){for(let i=0;i<n;i++){const p=box(scene,color,x,y,z,.12,.12,.12);particles.push({mesh:p,v:new THREE.Vector3((Math.random()-.5)*7,Math.random()*5+1,(Math.random()-.5)*7),life:.55+Math.random()*.45});}}
@@ -1159,17 +1243,41 @@ function updateHUD(){score=Math.floor(distancePoints+bonus);$('score').textConte
 function setState(next){if(next!=='running'&&next!=='countdown')swipeStart=null;state=next;document.body.classList.toggle('playing',next==='running'||next==='paused'||next==='countdown');$('menu').classList.toggle('hidden',next!=='menu');$('hud').classList.toggle('hidden',next==='menu');$('pause').classList.toggle('hidden',next==='menu'||next==='over'||next==='crashed');menuTraffic.visible=next==='menu';syncAudio();}
 function closeModal(){$('modal').classList.add('hidden');}
 function showModal(html,allowClose=true){$('modalContent').innerHTML=html;$('modalContent').querySelector('h2').id='modalTitle';$('modal').classList.remove('hidden');$('closeModal').classList.toggle('hidden',!allowClose);const focus=$('modalContent').querySelector('button');if(focus)focus.focus();}
-function reset(){audio.pending.length=0;for(const o of [...objects])removeObject(o);for(const p of particles)scene.remove(p.mesh);particles.length=0;distance=distancePoints=score=coins=bonus=elapsed=row=combo=0;speed=18;lane=1;playerX=jumpY=velocityY=slide=0;lastNear=-20;spawnDistance=32;power=null;powerLeft=0;powerSerial=0;nextPowerTime=18;zone=0;runner.position.set(0,0,PLAYER_Z);body.rotation.set(0,Math.PI,0);body.scale.set(1,1,1);shield.visible=auraPizza.visible=football.visible=false;$('powerHud').classList.add('hidden');prepareRoute();resetScenery();updateDistrict(true);updateHUD();}
+let phase=0,impact=0,buffer=0,dive=false,perfect=0,chain=0;
+function reset(){phase=impact=buffer=perfect=chain=0;dive=false;audio.pending.length=0;for(const o of [...objects])removeObject(o);for(const p of particles)scene.remove(p.mesh);particles.length=0;distance=distancePoints=score=coins=bonus=elapsed=row=combo=0;speed=18;lane=1;playerX=jumpY=velocityY=slide=0;lastNear=-20;spawnDistance=0;power=null;powerLeft=0;powerSerial=0;nextPowerTime=18;zone=0;runner.position.set(0,0,PLAYER_Z);body.rotation.set(0,Math.PI,0);body.scale.set(1,1,1);shield.visible=auraPizza.visible=football.visible=false;$('powerHud').classList.add('hidden');prepareRoute();resetScenery();updateDistrict(true);updateHUD();}
 function start(){initAudio();const ending=audio.pending.filter(j=>j.event==='crash');closeModal();reset();audio.pending=ending;setState('countdown');countdown=2.4;audio.nextTrafficHorn=performance.now()+5000;voice(audio.started?'go':'annunciazione',true);audio.started=true;$('countdown').textContent='3';$('toast').classList.remove('show');}
 function pauseGame(){if(state==='running'){setState('paused');showModal(`<div class="modal-eyebrow">NA TAZZULELLA ’E CAFÈ?</div><h2>UN ATTIMO DI PACE.</h2><p>Pure i motorini, ogni tanto, si fermano.</p><button class="primary" id="resume">RIPRENDI <span>▶</span></button><button class="secondary" id="backMenu">TORNA AL MENU</button>`,false);$('resume').onclick=resume;$('backMenu').onclick=goMenu;}else if(state==='paused')resume();}
 function resume(){closeModal();setState('running');}
 function goMenu(){closeModal();reset();setState('menu');$('bestMenu').textContent=best.toLocaleString('it-IT');}
-function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Corri, raccogli pizze e schiva i motorini. La strada cambia ogni 450 metri.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci vere <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">28 campioni umani: Totò, Peppino, Troisi, La Smorfia e scongiuri di strada. Ogni battuta arriva fino in fondo; la prossima aspetta il suo turno. Le scritte comiche del gioco restano nostre.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;const keys=Object.keys(voiceSamples),key=keys[audio.preview++%keys.length];voice(key,true);$('sampleCaption').textContent=voiceSamples[key].speaker+' — '+voiceSamples[key].text;};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
+function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Corri, raccogli pizze e schiva i motorini. Completa ogni fila di pizze per un bonus crescente fino a ×5. Premi ↓ in aria per atterrare in scivolata.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci vere <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">28 campioni umani: Totò, Peppino, Troisi, La Smorfia e scongiuri di strada. Ogni battuta arriva fino in fondo; la prossima aspetta il suo turno. Le scritte comiche del gioco restano nostre.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;const keys=Object.keys(voiceSamples),key=keys[audio.preview++%keys.length];voice(key,true);$('sampleCaption').textContent=voiceSamples[key].speaker+' — '+voiceSamples[key].text;};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
 function crash(){if(state!=='running')return;setState('crashed');crashTime=.85;sound('crash');toast('MARONN’ MIA!',1.2);voice('crash',true);burst(playerX,1.5,PLAYER_Z,0xffe3a1,25);}
-function gameOver(){setState('over');const previous=best;best=Math.max(best,score);try{localStorage.setItem('napoli-run-best-v1',String(best));}catch{}showModal(`<div class="modal-eyebrow">${score>previous?'NUOVO RECORD. SEI ’NU FENOMENO!':'IL MOTORINO AVEVA LA PRECEDENZA.'}</div><h2>MARONN’ MIA!</h2><p>T’aggio ditto ’e sta’ accorto!<br>La pizza è salva. L’orgoglio, un po’ meno.</p><div class="result-score">${score.toLocaleString('it-IT')}</div><div class="result-label">PUNTI DI PURO CAOS</div><div class="result-stats"><div><small>RECORD</small><b>${best.toLocaleString('it-IT')}</b></div><div><small>DISTANZA</small><b>${Math.floor(distance)} m</b></div><div><small>PIZZE</small><b>🍕 ${coins}</b></div></div><button class="primary" id="retry">RIPROVA <span>↻</span></button><button class="secondary" id="backMenu">TORNA AL MENU</button>`,false);$('retry').onclick=start;$('backMenu').onclick=goMenu;}
-function action(a){if(state!=='running'&&state!=='countdown')return;if(a==='left')lane=Math.max(0,lane-1);if(a==='right')lane=Math.min(2,lane+1);if(a==='jump'&&jumpY<.025&&velocityY<=0){slide=0;velocityY=10.8;sound('jump');}if(a==='slide'&&jumpY<.25){slide=.83;sound('slide');}}
+function gameOver(){setState('over');const previous=best;best=Math.max(best,score);try{localStorage.setItem('napoli-run-best-v1',String(best));}catch{}showModal(`<div class="modal-eyebrow">${score>previous?'NUOVO RECORD. SEI ’NU FENOMENO!':'IL MOTORINO AVEVA LA PRECEDENZA.'}</div><h2>MARONN’ MIA!</h2><p>T’aggio ditto ’e sta’ accorto!<br>La pizza è salva. L’orgoglio, un po’ meno.</p><div class="result-score">${score.toLocaleString('it-IT')}</div><div class="result-label">PUNTI · ${perfect} ORDINI COMPLETI</div><div class="result-stats"><div><small>RECORD</small><b>${best.toLocaleString('it-IT')}</b></div><div><small>DISTANZA</small><b>${Math.floor(distance)} m</b></div><div><small>PIZZE</small><b>🍕 ${coins}</b></div></div><button class="primary" id="retry">RIPROVA <span>↻</span></button><button class="secondary" id="backMenu">TORNA AL MENU</button>`,false);$('retry').onclick=start;$('backMenu').onclick=goMenu;}
+function leap(){
+  slide=buffer=0;velocityY=10.8;dive=false;sound('jump');
+}
+function action(a){
+  if(state!=='running'&&state!=='countdown')return;
+  if(a==='left')lane=Math.max(0,lane-1);
+  if(a==='right')lane=Math.min(2,lane+1);
+  if(a==='jump'){
+    if(jumpY===0&&velocityY<=0)leap();
+    else if(velocityY<0)buffer=.16;
+  }
+  if(a==='slide'){
+    buffer=0;
+    if(jumpY>0||velocityY>0){dive=true;velocityY=-17;}
+    else {slide=.83;sound('slide');}
+  }
+}
 function activatePower(key){power=key;powerLeft=powerDefs[key].duration;const def=powerDefs[key];$('powerHud').classList.remove('hidden','expiring');$('powerName').textContent=def.name;$('powerIcon').textContent=def.icon;sound('power');toast(def.line,2.3,false);voice(key==='magnet'?'magnet':key==='pizza'?'pizza':'power',true);burst(playerX,1.5,PLAYER_Z,def.color,22);}
-function collect(o){coins++;bonus+=50*multiplier();sound('coin');burst(o.mesh.position.x,o.mesh.position.y,o.mesh.position.z,0xffc746,6);removeObject(o);}
+function collect(o){
+  if(--o.order.left===0&&!o.order.miss){
+    perfect++;chain=Math.min(5,chain+1);
+    const reward=100*chain*multiplier();bonus+=reward;
+    toast('ORDINE COMPLETO ×'+chain+'   +'+reward,1.08);
+    tone(660,.14,'sine',.13,.065);tone(990,.2,'sine',.13,.15);
+  }
+  coins++;bonus+=50*multiplier();sound('coin');burst(o.mesh.position.x,o.mesh.position.y,o.mesh.position.z,0xffc746,6);removeObject(o);}
 const districtObstacles = [
   ['pizza','chair','crate','cart'], ['laundry','laundry','crate','rubbish'],
   ['chair','cart','pizza','pothole'], ['cart','crate','laundry','pizza'],
@@ -1190,17 +1298,28 @@ function spawnRow() {
   }
   const arc = row>3 && Math.random()<.3;
   const slices = arc ? 5 : 3+Math.floor(Math.random()*4);
+  const order={left:slices,miss:false};
   for (let i=0;i<slices;i++) {
     const height = 1.05 + (arc ? Math.sin(Math.PI*i/(slices-1))*1.85 : 0);
-    createCoin(safe,-120-i*2.4,height);
+    createCoin(safe,-120-i*2.4,height,order);
   }
   if(elapsed>=nextPowerTime){const roll=Math.random();const key=roll<.06?'maradona':roll<.27?'pizza':roll<.62?'espresso':'magnet';createPower(key,safe,-122);powerSerial++;nextPowerTime=elapsed+22+Math.random()*12;}
   spawnDistance+=Math.max(30,speed*(1.48-Math.min(.28,distance/10000)))+Math.random()*6;
 }
 const solePoint=new THREE.Vector3();
 function animateRunner(t,dt) {
-  if (state==='crashed'||state==='over') return;
-  const stride=Math.sin(t*(state==='menu'?7:12+speed*.13));
+  if (state==='crashed'||state==='over'){
+    runnerShadow.position.y=.035-runner.position.y;return;
+  }
+  phase+=dt*(state==='menu'?7:12+speed*.13);
+  const stride=Math.sin(phase);
+  for(const [i,link] of links.entries()){
+    link.rotation.x=(i===0?-.24:0)+.105*Math.sin(phase*1.32-i*.84);
+    link.rotation.y=i===0?.6+(playerX-lanes[lane])*.12:.052*Math.cos(phase-i*.61);
+  }
+  athlete.chest.rotation.z=lerp(athlete.chest.rotation.z,slide>0?.2:.034*stride,dt*12);
+  runnerShadow.position.y=.035-runner.position.y;
+  runnerShadow.material.opacity=.32/(1+jumpY);
   const jumping=jumpY>.1, sliding=slide>0;
   for(let i=0;i<2;i++) {
     const swing=i ? -stride : stride;
@@ -1223,11 +1342,56 @@ function animateRunner(t,dt) {
     lowest=Math.min(lowest,solePoint.y-runner.position.y);
   }
   body.position.y=jumping ? 0 : -lowest+.016*Math.abs(stride);
+  athlete.chest.position.y=1.025-.107*impact;
   body.rotation.z=lerp(body.rotation.z,(playerX-lanes[lane])*.09,smooth);
+}
+// One shared wing mesh. Each bird glides between short, staggered wingbeats.
+// A low, receding ridge beyond the gulf, kept separate from the Vesuvio backdrop.
+const coast=group();coast.visible=false;
+for(let i=0;i<34;i++){
+  const a=.21+i*.047;
+  const h=3+6*Math.sin(a*7)**2+1.6*Math.cos(i*2.7);
+  const hill=ball(coast,i%2?0x487592:0x416683,119*Math.sin(a),-2,-119*Math.cos(a),8,h/8,1.3);
+  hill.rotation.z=.18*Math.sin(i);
+}
+batchStatic(coast);
+const flock=group(),wingGeo=new THREE.BufferGeometry();
+wingGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+  0,0,-.17, 0,0,.24, .47,.13,-.09, .49,.1,.17, .99,-.04,.26
+],3));
+wingGeo.setIndex([0,1,2,2,1,3,2,3,4]);wingGeo.computeVertexNormals();
+const feathers=new THREE.MeshStandardMaterial({color:0xf7f5e7,side:THREE.DoubleSide});
+for(let i=0;i<7;i++){
+  const bird=group(flock);
+  for(const side of [-1,1]){
+    const wing=new THREE.Mesh(wingGeo,feathers);wing.scale.x=side;bird.add(wing);
+  }
+  ball(bird,0xe3e0d4,0,0,0,.105,1,3.3);
+  ball(bird,0xfdb348,0,.025,-.34,.046,.8,2);
+}
+let flight=0;
+function animateCity(dt){
+  flight+=dt;
+  coast.visible=zone===2;flock.visible=zone===2||zone===4;
+  if(flock.visible)flock.children.forEach((bird,i)=>{
+    const a=flight+i*.71;
+    bird.position.set(17-((flight*4+i*1.6)%46),5+i*.53+.65*Math.sin(a),-20-i*3+5*Math.sin(a*.51));
+    bird.rotation.y=1.46+.47*Math.cos(a*.51);
+    const beat=.64*Math.sin(a*8)*Math.max(0,Math.sin(a*1.7));
+    bird.children[0].rotation.z=beat;bird.children[1].rotation.z=-beat;
+  });
+  for(const seg of segments){
+    if(seg.position.z < -32)continue;
+    for(const actor of seg.children){
+      if(!actor.userData.figureKey)continue;
+      actor.rotation.z=.026*Math.sin(flight*1.85+actor.id);
+    }
+  }
 }
 function update(dt,t){
   tickAudio();
   if (state==='running' || state==='menu') {
+    animateCity(dt);
     waterMap.offset.x=(waterMap.offset.x+dt*.023)%1;
     waterMap.offset.y=(waterMap.offset.y+dt*.011)%1;
   }
@@ -1235,7 +1399,18 @@ function update(dt,t){
   if(state==='countdown'){countdown-=dt;$('countdown').textContent=countdown>1.6?'3':countdown>.8?'2':countdown>0?'1':'VAI!';if(countdown<=-.35){$('countdown').textContent='';setState('running');toast('GUAGLIÒ, STATTE ACCORTO!',1.6);}}
   const isMoving=state==='running';
   if(isMoving){elapsed+=dt;const baseSpeed=18+distance/190;speed=baseSpeed*(power==='espresso'?1.23:1);const dz=speed*dt;distance+=dz;distancePoints+=dz*10*multiplier();
-    playerX=lerp(playerX,lanes[lane],1-Math.exp(-13*dt));if(jumpY>0||velocityY>0){jumpY+=velocityY*dt;velocityY-=27*dt;if(jumpY<=0){jumpY=velocityY=0;}}if(slide>0)slide-=dt;runner.position.set(playerX,jumpY,PLAYER_Z);
+    playerX=lerp(playerX,lanes[lane],1-Math.exp(-13*dt));
+    buffer=Math.max(0,buffer-dt);impact=Math.max(0,impact-6*dt);
+    slide=Math.max(0,slide-dt);
+    if(jumpY>0||velocityY!==0){
+      jumpY+=velocityY*dt-13.5*dt*dt;velocityY-=27*dt;
+      if(jumpY<=0){
+        jumpY=velocityY=0;impact=1;
+        if(buffer)leap();
+        else if(dive){slide=.72;dive=false;sound('slide');}
+      }
+    }
+    runner.position.set(playerX,jumpY,PLAYER_Z);
     if(distance>spawnDistance)spawnRow();
     if(elapsed-lastNear>8)combo=0;
     if(power){powerLeft-=dt;if(powerLeft<=0){power=null;$('powerHud').classList.add('hidden');}}
@@ -1254,6 +1429,9 @@ function update(dt,t){
           if(o.z>=PLAYER_Z){o.passed=true;if(o.type==='scooter'&&xDiff<3.45){combo=elapsed-lastNear<8?Math.min(combo+1,4):1;lastNear=elapsed;bonus+=100*multiplier();toast(`${quotes[Math.floor(Math.random()*quotes.length)]}  +${100*multiplier()}`,1.3);sound('near');}else if(hit&&evaded){bonus+=40*multiplier();burst(playerX,.4,PLAYER_Z,0xffedb5,5);}}
         }
       }
+      if(o.type==='coin'&&o.z>PLAYER_Z+1.5&&!o.order.miss){
+        o.order.miss=true;chain=0;
+      }
       if(o.z>15)removeObject(o);
     }
     updateDistrict();updateHUD();music();
@@ -1263,7 +1441,7 @@ function update(dt,t){
   if(state!=='paused')animateRunner(t,dt);
   for(const p of [...particles]){p.life-=dt;p.v.y-=12*dt;p.mesh.position.addScaledVector(p.v,dt);p.mesh.rotation.x+=dt*4;p.mesh.rotation.z+=dt*6;p.mesh.scale.setScalar(Math.max(.03,p.life*.18));if(p.life<=0){scene.remove(p.mesh);particles.splice(particles.indexOf(p),1);}}
   const menu=state==='menu';const portrait=innerWidth<750;const cameraX=menu?(portrait?-3.9:-4.5):playerX*.13;
-  camera.position.x=lerp(camera.position.x,cameraX,1-Math.exp(-4*dt));camera.position.y=lerp(camera.position.y,menu?6.3:portrait?7.5:6.6,1-Math.exp(-4*dt));camera.position.z=lerp(camera.position.z,menu?14.5:portrait?17.6:13.7,1-Math.exp(-4*dt));camera.lookAt(camera.position.x+(menu && zone===4 ? 11 : 0),1.2,-21);
+  camera.position.x=lerp(camera.position.x,cameraX,1-Math.exp(-4*dt));camera.position.y=lerp(camera.position.y,menu?5.3:(portrait?5.6:4.35)-impact*.11+jumpY*.12,1-Math.exp(-4*dt));camera.position.z=lerp(camera.position.z,menu?13.5:(portrait?14:12.45)+(power==='espresso'?.65:0),1-Math.exp(-4*dt));camera.lookAt(camera.position.x+(menu && zone===4 ? 11 : 0),menu?1.2:portrait?-2.8:-3.15,-21);
 }
 camera.position.set(-4.5,6.3,14.5);camera.lookAt(-4.5,1.2,-21);
 const graphics=$('graphics');
@@ -1278,7 +1456,7 @@ function resize() {
   const w=innerWidth, h=innerHeight, native=window.devicePixelRatio || 1;
   const profiles={
     auto:{ratio:Math.max(native,1.25), pixels:3840*2160, shadow:2048},
-    ultra:{ratio:Math.max(native*1.25,2), pixels:5120*2880, shadow:2048},
+    ultra:{ratio:Math.max(native*1.25,2), pixels:5120*2880, shadow:4096},
     light:{ratio:Math.min(native,1.25), pixels:1920*1080, shadow:1024}
   };
   const profile=profiles[graphics.value];
@@ -1348,5 +1526,5 @@ if(modelContext?.registerTool){const lifecycle=new AbortController();const tools
 primeAudio();
 
 // Read-only diagnostics for repeatable local validation.
-window.napoliRun={getState:()=>({state,distance,score,coins,best,speed,lane,playerX,jumpY,slide,power,combo,zone,audio:{voice:audio.currentVoice?.id||null,voiceTime:audio.currentVoice?.currentTime||0,pending:audio.pending.map(j=>j.event),voices:Object.keys(voiceSamples).length,engineVolume:audio.engine?.volume||0,history:audio.history.slice(-8)},objects:objects.map(o=>({type:o.type,lane:o.lane,z:o.z,key:o.key,driveSpeed:o.driveSpeed}))})};
+window.napoliRun={getState:()=>({state,distance,score,coins,perfect,chain,best,speed,lane,playerX,jumpY,slide,power,combo,zone,audio:{voice:audio.currentVoice?.id||null,voiceTime:audio.currentVoice?.currentTime||0,pending:audio.pending.map(j=>j.event),voices:Object.keys(voiceSamples).length,engineVolume:audio.engine?.volume||0,history:audio.history.slice(-8)},objects:objects.map(o=>({type:o.type,lane:o.lane,z:o.z,key:o.key,driveSpeed:o.driveSpeed}))})};
 

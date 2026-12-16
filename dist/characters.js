@@ -171,6 +171,11 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
       for(const k of [6,18,30,42]) stroke(parent,0xc75d44,[1,4,7,10,13].map(j=>scalpPoint(j,k)),.0027);
       const band=Array.from({length:25},(_,i)=>scalpPoint(13,i*2));
       stroke(parent,0x943726,band,.008);
+      stroke(parent,0xffdb94,[12,9,6,3,1].map(j=>scalpPoint(j,24)),.005);
+      for(const side of [-1,1]){
+        const [x,y,z]=scalpPoint(10,24+side*3);
+        oval(parent,0xf4c985,x,y,z,.011,.011,.008);
+      }
     } else if(hat==='helmet') {
       const band=Array.from({length:25},(_,i)=>scalpPoint(13,i*2));
       stroke(parent,0x323b39,band,.012);
@@ -229,6 +234,10 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
   function makeLeg(parent,side,trousers,skin,runner,shoeStyle) {
     const hip=node(parent,side*.145,1.025,0);
     loft(hip,'thigh',runner?skin:trousers,[[-.448,.082,.078,.011],[-.411,.087,.09,.013],[-.31,.106,.109,.012],[-.14,.128,.135],[-.032,.137,.143],[.045,.114,.122]]);
+    if(runner){
+      stroke(hip,0x25cde4,[[side*.14,.005,0],[side*.144,-.13,.01],[side*.133,-.277,.01]],.012);
+      loft(hip,'short-hem',0xe8f5db,[[-.298,.134,.137,.012],[-.278,.135,.138,.012]]);
+    }
     if(runner) loft(hip,'shorts',trousers,[[-.292,.133,.135,.012],[-.263,.123,.131,.01],[-.12,.144,.147], [.046,.137,.139]]);
     const knee=node(hip,0,-.435,.007);
     loft(knee,'shin',runner?skin:trousers,[[-.485,.061,.062,-.012],[-.40,.067,.073,-.018],[-.27,.09,.105,-.034],[-.16,.095,.118,-.034],[-.055,.085,.088], [.022,.078,.079]]);
@@ -237,6 +246,10 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
       loft(knee,'sock-band',0x21768a,[[-.338,.078,.092,-.026],[-.319,.081,.095,-.026]]);
     }
     const ankle=node(knee,0,-.473,-.012);shoe(ankle,runner,side,shoeStyle);
+    if(runner){
+      oval(ankle,0xec4529,0,.077,-.087,.058,.043,.023);
+      for(let j=0;j<5;j++)oval(ankle,0x244059,0,-.017,-.047+j*.046,.068,.006,.014);
+    }
     return {hip,knee,ankle};
   }
   function makeArm(parent,side,skin,shirt,longSleeve) {
@@ -350,7 +363,7 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
     loft(trunk,'collar',runner?0xcce9df:shirt,[[1.782,.155,.128],[1.799,.138,.123],[1.814,.12,.114]]);
     const head=node(trunk,0,1.738,-.017);
     faceMesh(head,index);hairMesh(head,index,(role==='chef'||role==='porter')?'underhat':hat);
-    if(role==='elder'||index===7||role==='tourist')glasses(head,index);
+    if(role==='elder'||index===7||role==='tourist'||(role==='driver'&&index%3===0))glasses(head,index);
     if(role==='chef') {
       loft(head,'kitchen-hat',0xf1ecdb,[[.417,.18,.193,.061],[.456,.192,.204,.061],[.497,.193,.202,.06],[.536,.213,.214,.051],[.606,.223,.204,.052],[.646,.189,.182,.056],[.658,.128,.138,.054]],.026);
     } else if(role==='porter') {

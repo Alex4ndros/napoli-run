@@ -8,11 +8,17 @@ Apri `NAPOLI-RUN.html` in Chrome, Edge, Firefox o Safari con WebGL attivo. La co
 
 Per il sorgente separato, servi la cartella `dist` con un server HTTP statico. Non occorrono installazioni di pacchetti o un processo di compilazione.
 
+## Ordini e grafica
+
+Raccogli ogni fetta della stessa fila per ottenere 100 punti extra per il moltiplicatore attivo. Ogni fila completa consecutiva aumenta il bonus di altri 100 punti base, fino a 500. Una fetta persa interrompe la serie.
+
+Il profilo Ultra usa ombre fino a 4096 × 4096. Per rigenerare il limone e il pino in dist/assets/giardino.json esegui `blender -b --factory-startup -P tools/garden.py` con Blender 5.3 e ricrea il file offline.
+
 ## Comandi
 
 - A / D oppure frecce sinistra / destra: cambia corsia.
 - Spazio / W / freccia su: salta casse di frutta o di pesce, pizze, sacchi e buche.
-- S / freccia giù: scivola sotto il bucato.
+- S / freccia giù: scivola sotto il bucato. In aria accelera la discesa e inizia la scivolata appena tocchi terra.
 - P / Esc: pausa e riprendi.
 - Sul telefono scorri sulla pista verso destra o sinistra per spostarti di una corsia, verso l’alto per saltare e verso il basso per scivolare. Il comando scatta mentre il dito è ancora sullo schermo.
 
