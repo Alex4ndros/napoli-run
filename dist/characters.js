@@ -9,7 +9,10 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
     }
     return clothMaterials.get(key);
   }
-  const coloredSphere=new THREE.SphereGeometry(1,16,12);
+  let hero=false;
+  const coloredSphere=new THREE.SphereGeometry(1,10,7);
+  const closeSphere=new THREE.SphereGeometry(1,20,14);
+  primitiveGeometries.add(closeSphere);
   primitiveGeometries.add(coloredSphere);
   const faceIndices=unpack(portraits.indices,Uint16Array);
   const tint=unpack(portraits.tint,Uint8Array);
@@ -50,7 +53,7 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
     const obj=new THREE.Mesh(geo,mat);obj.position.set(x,y,z);obj.castShadow=true;parent.add(obj);return obj;
   }
   function oval(parent,color,x,y,z,w,h,d) {
-    const obj=piece(parent,coloredSphere,material(color),x,y,z);obj.scale.set(w,h,d);return obj;
+    const obj=piece(parent,hero?closeSphere:coloredSphere,material(color),x,y,z);obj.scale.set(w,h,d);return obj;
   }
   function geometry(positions,indices,colors) {
     const geo=new THREE.BufferGeometry();
@@ -60,8 +63,8 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
   }
   // Elliptical cross sections describe the actual outline of the cloth and anatomy.
   function loft(parent,key,color,rows,fold=0) {
-    const geo=cached(key,()=>{
-      const pos=[],uv=[],idx=[],n=24,stride=n+1;
+    const geo=cached((hero?"hero/":"")+key,()=>{
+      const pos=[],uv=[],idx=[],n=hero?36:14,stride=n+1;
       for(const [y,w,d,z=0] of rows) for(let i=0;i<=n;i++) {
         const a=(i/n-.25)*2*Math.PI, ripple=1+fold*Math.sin(a*6+y*3)*Math.cos(a*3-y*2);
         pos.push(w*Math.sin(a)*ripple,y,z+d*Math.cos(a)*ripple);
@@ -233,14 +236,14 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
   }
   function makeLeg(parent,side,trousers,skin,runner,shoeStyle) {
     const hip=node(parent,side*.145,1.025,0);
-    loft(hip,'thigh',runner?skin:trousers,[[-.448,.082,.078,.011],[-.411,.087,.09,.013],[-.31,.106,.109,.012],[-.14,.128,.135],[-.032,.137,.143],[.045,.114,.122]]);
+    loft(hip,'thigh',runner?skin:trousers,[[-.448,.082,.078,.011],[-.411,.087,.09,.013],[-.362,.101,.102,.013],[-.31,.106,.109,.012],[-.14,.128,.135],[-.032,.137,.143],[.045,.114,.122]]);
     if(runner){
       stroke(hip,0x25cde4,[[side*.14,.005,0],[side*.144,-.13,.01],[side*.133,-.277,.01]],.012);
       loft(hip,'short-hem',0xe8f5db,[[-.298,.134,.137,.012],[-.278,.135,.138,.012]]);
     }
     if(runner) loft(hip,'shorts',trousers,[[-.292,.133,.135,.012],[-.263,.123,.131,.01],[-.12,.144,.147], [.046,.137,.139]]);
     const knee=node(hip,0,-.435,.007);
-    loft(knee,'shin',runner?skin:trousers,[[-.485,.061,.062,-.012],[-.40,.067,.073,-.018],[-.27,.09,.105,-.034],[-.16,.095,.118,-.034],[-.055,.085,.088], [.022,.078,.079]]);
+    loft(knee,'shin',runner?skin:trousers,[[-.485,.061,.062,-.012],[-.40,.067,.073,-.018],[-.335,.076,.085,-.026],[-.27,.09,.105,-.034],[-.208,.096,.116,-.036],[-.16,.095,.118,-.034],[-.055,.085,.088], [.022,.078,.079]]);
     if(runner) {
       loft(knee,'sock',0xe6e3d6,[[-.49,.063,.065,-.013],[-.37,.071,.081,-.02],[-.30,.081,.096,-.027]]);
       loft(knee,'sock-band',0x21768a,[[-.338,.078,.092,-.026],[-.319,.081,.095,-.026]]);
@@ -347,7 +350,7 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
     const [,,,,width,height,trousers]=people[index],skin=people[index][1];
     const root=node(parent),skeleton=node(root), trunk=node(skeleton);
     skeleton.scale.set(width,height,width); skeleton.position.y=-.093*height;
-    const runner=role==='runner',shirt=color;
+    const runner=role==='runner',shirt=color;hero=runner;
     let style=role;
     if(role==='casual') style=index%2?'shirt':'bag';
     if(role==='driver'&&index%2===0) style='jacket';
@@ -374,6 +377,13 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
     if(role==='elder') loft(trunk,'skirt',trousers,[[.518,.304,.199],[.591,.301,.201],[.835,.278,.184],[1.103,.251,.166]]);
     const arms=[-1,1].map(s=>makeArm(skeleton,s,skin,shirt,['elder','porter','shirt','jacket'].includes(style)));
     const legs=[-1,1].map(s=>makeLeg(skeleton,s,waist,skin,runner,index%3));
+    if(runner){
+      for(const side of [-1,1]){
+        stroke(trunk,0x33b8cc,[[side*.254,1.11,-.048],[side*.235,1.22,-.052],[side*.257,1.40,-.064],[side*.289,1.56,-.052]],.014);
+        stroke(trunk,0xafe4dc,[[side*.15,1.779,-.04],[side*.24,1.751,-.08],[side*.306,1.69,-.054]],.009);
+      }
+      loft(trunk,'jersey-edge',0x10a4bc,[[1.076,.259,.175],[1.098,.267,.177]]);
+    }
     if(runner)for(const {shoulder} of arms) {
       loft(shoulder,'team-cuff',0xbddedc,[[-.193,.09,.101],[-.175,.095,.106]]);
     }
@@ -392,7 +402,7 @@ export function characterWorkshop(THREE, portraits, {material, cityColors, primi
         hip.remove(knee);knee.remove(ankle);batchStatic(hip);batchStatic(knee);batchStatic(ankle);hip.add(knee);knee.add(ankle);
       }
     }
-    return rig;
+    hero=false;return rig;
   }
   function seat(rig,y,z,scale=1) {
     rig.root.position.set(0,y,z);rig.root.scale.setScalar(scale);

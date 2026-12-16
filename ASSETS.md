@@ -23,6 +23,8 @@ Constraints: Edge-to-edge texture. No surrounding street or building, no perspec
 
 ## Audio
 
+`dist/assets/audio/tarantella-napoletana.mp3` — Tarantella Napoletana, Paolo Argento. Registrazione fornita dall’autore del gioco come `paoloargento-tarantella-napoletana-164475.mp3`. Musica del menu e della corsa. La licenza MIT del codice non si estende alla registrazione.
+
 `dist/assets/tarantella.wav`: composizione originale di 32 battute in 6/8, lunga 27,84 secondi e ripetuta in ciclo, sintetizzata per questo gioco con mandolino, timbro di fisarmonica, basso e tamburello.
 
 `dist/assets/audio/*.mp3`: 28 estratti di registrazioni umane reali. Nessuna voce sintetica o clonata. Sono conservati interi turni di dialogo, compresa la risposta quando necessaria, con margini ai bordi e circa 0,2 s di coda silenziosa. I due vecchi frammenti isolati «Com’è?» e «Va bene» sono sostituiti dal dialogo completo. «Mo’ me lo segno» mantiene anche «Non vi preoccupate»; lo scongiuro conserva il seguito «aglio, fravaglio…».

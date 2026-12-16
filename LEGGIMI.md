@@ -4,7 +4,9 @@ Un endless runner 3D tra Via Toledo, Quartieri Spagnoli, Lungomare Caracciolo, S
 
 ## Giocare subito
 
-Apri `NAPOLI-RUN.html` in Chrome, Edge, Firefox o Safari con WebGL attivo. La copia HTML contiene tutto il gioco, il murale, la musica e le voci e funziona senza connessione. Il record viene conservato nel browser, se l’archiviazione locale è disponibile. L’audio parte premendo GIOCA e si può disattivare con il pulsante ♫.
+Apri `NAPOLI-RUN.html` in Chrome, Edge, Firefox o Safari con WebGL attivo. La copia HTML contiene tutto il gioco, il murale, la musica e le voci e funziona senza connessione. Il record viene conservato nel browser, se l’archiviazione locale è disponibile. Il menu ripete Tarantella Napoletana di Paolo Argento. Se il browser blocca la riproduzione automatica, interagisci con il menu. Il pulsante ♫ disattiva o riattiva l’audio.
+
+La corsa parte con un brano scelto a caso tra la tarantella del menu e la musica originale. Le tracce si alternano ogni tre minuti di corsa con audio attivo, con tre secondi di dissolvenza. Il tempo si conserva fra i tentativi nella stessa sessione.
 
 Per il sorgente separato, servi la cartella `dist` con un server HTTP statico. Non occorrono installazioni di pacchetti o un processo di compilazione.
 
@@ -12,7 +14,7 @@ Per il sorgente separato, servi la cartella `dist` con un server HTTP statico. N
 
 Raccogli ogni fetta della stessa fila per ottenere 100 punti extra per il moltiplicatore attivo. Ogni fila completa consecutiva aumenta il bonus di altri 100 punti base, fino a 500. Una fetta persa interrompe la serie.
 
-Il profilo Ultra usa ombre fino a 4096 × 4096. Per rigenerare il limone e il pino in dist/assets/giardino.json esegui `blender -b --factory-startup -P tools/garden.py` con Blender 5.3 e ricrea il file offline.
+Durante la corsa il selettore grafico mostra gli FPS. Ultra usa la densità del display fino a 3840 × 2160 e ombre a 2048 × 2048. Auto limita la risoluzione a 2560 × 1440. Leggera disattiva le ombre dinamiche. Il gioco riduce la risoluzione interna se la media scende sotto 50 FPS e la recupera gradualmente dopo un periodo stabile. Per rigenerare il limone e il pino in dist/assets/giardino.json esegui `blender -b --factory-startup -P tools/garden.py` con Blender 5.3 e ricrea il file offline.
 
 ## Comandi
 

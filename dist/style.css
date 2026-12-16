@@ -109,3 +109,5 @@ body.playing header :is(a, button, .graphics-setting) { pointer-events: auto; }
   footer .controls, footer .footer-note { display: none; }
   .swipe-guide { display: inline; font-size: 12px; font-weight: 700; }
 }
+
+body.playing .icon-btn, body.playing footer { backdrop-filter:none; }
