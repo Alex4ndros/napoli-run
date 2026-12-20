@@ -1,3 +1,4 @@
+import {voiceDeck} from './voices.js';
 import * as THREE from './vendor/three.module.js';
 import {characterWorkshop} from './characters.js';
 
@@ -1213,83 +1214,135 @@ let state='menu',distance=0,distancePoints=0,score=0,coins=0,speed=18,lane=1,pla
 const assetURLs={napoletana:'./assets/audio/tarantella-napoletana.mp3',mural:'./assets/diego-mural.jpg',music:'./assets/tarantella.wav',engine:'./assets/audio/scooter-loop.mp3',market:'./assets/audio/napoli-market.mp3',horn:'./assets/audio/clacson.mp3'};
 const voiceSamples={
   "sciopero": {
-    "url": "./assets/audio/vicolo-sciopero.wav",
-    "text": "Sei contento di questo sciopero? — A faccia ro’ cazz!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 2.62
+    "url": "./assets/audio/sciopero.mp3",
+    "text": "Sei contento di questo sciopero? — A faccia ro’ cazzo!",
+    "speaker": "Intervista sullo sciopero · Napoli",
+    "duration": 3.98
+  },
+  "giapponese": {
+    "url": "./assets/audio/giapponese.mp3",
+    "text": "Cosa chiede a San Gennaro? — Ma sono giapponese!",
+    "speaker": "Luca Iavarone e un turista · Fanpage.it",
+    "duration": 4.77
   },
   "giovane": {
-    "url": "./assets/audio/vicolo-giovane.wav",
-    "text": "Scusi, giovane! Ma qua si corre o si cucina?",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 3.48
-  },
-  "diretta": {
-    "url": "./assets/audio/vicolo-diretta.wav",
-    "text": "Fratè, stai in diretta! — E allora lèvati, che mi copri!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 3.01
-  },
-  "navigatore": {
-    "url": "./assets/audio/vicolo-navigatore.wav",
-    "text": "A via Toledo gira a destra. — Ma addò? Dentro al bar?",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 3.71
-  },
-  "freccia": {
-    "url": "./assets/audio/vicolo-freccia.wav",
-    "text": "Hai messo la freccia? — Sì, ma era per bellezza!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 2.63
-  },
-  "pibe": {
-    "url": "./assets/audio/vicolo-pibe.wav",
-    "text": "Uè, il Pibe de Oro! E passa ’stu pallone!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 2.85
-  },
-  "sospeso": {
-    "url": "./assets/audio/vicolo-sospeso.wav",
-    "text": "Un caffè sospeso. — E tu stai sospeso pure tu!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 2.38
-  },
-  "forcella": {
-    "url": "./assets/audio/vicolo-forcella.wav",
-    "text": "Uè, ma che è? Il Gran Premio di Forcella?",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 3.09
-  },
-  "portafoglio": {
-    "url": "./assets/audio/vicolo-portafoglio.wav",
-    "text": "La pizza è a portafoglio. — E i soldi chi ce li mette?",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 2.69
+    "url": "./assets/audio/giovane.mp3",
+    "text": "Scusa, giovane… patatine, ketchup e maionese!",
+    "speaker": "Vocale delle patatine · Napoli",
+    "duration": 7.83
   },
   "mollica": {
-    "url": "./assets/audio/vicolo-mollica.wav",
-    "text": "Con mollica o senza? — Senza freni!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 1.9
+    "url": "./assets/audio/mollica.mp3",
+    "text": "Con mollica o senza? — Senza!",
+    "speaker": "Donato De Caprio e cliente",
+    "duration": 2.35,
+    "family": "panino"
   },
-  "trase": {
-    "url": "./assets/audio/vicolo-trase.wav",
-    "text": "Jesce ’o male e trase ’o bene! — E jesce pure ’sto motorino!",
-    "speaker": "Voci del vicolo · parodia",
-    "duration": 3.13
-  }
-,
+  "con-mollica": {
+    "url": "./assets/audio/con-mollica.mp3",
+    "text": "Con mollica o senza? — Con mollica!",
+    "speaker": "Donato De Caprio e surmacchio",
+    "duration": 3.54,
+    "family": "panino"
+  },
+  "smollicato": {
+    "url": "./assets/audio/smollicato.mp3",
+    "text": "Con mollica o senza? — Questa volta facciamo senza!",
+    "speaker": "Donato De Caprio e Lara Rapelli",
+    "duration": 4.98,
+    "family": "panino"
+  },
+  "somma": {
+    "url": "./assets/audio/somma.mp3",
+    "text": "È la somma che fa il totale!",
+    "speaker": "Totò · Totò, Peppino e i giovani d’oggi",
+    "duration": 3.51
+  },
+  "piacere": {
+    "url": "./assets/audio/piacere.mp3",
+    "text": "Io? Ma mi faccia il piacere!",
+    "speaker": "Totò",
+    "duration": 3.39
+  },
+  "veniamo": {
+    "url": "./assets/audio/veniamo.mp3",
+    "text": "Veniamo noi con questa mia a dirvi…",
+    "speaker": "Totò e Peppino · La lettera",
+    "duration": 5.51
+  },
+  "vacche": {
+    "url": "./assets/audio/vacche.mp3",
+    "text": "C’è stata una grande moria delle vacche!",
+    "speaker": "Totò e Peppino · La lettera",
+    "duration": 4.05
+  },
+  "studente": {
+    "url": "./assets/audio/studente.mp3",
+    "text": "Perché il giovanotto è studente che studia!",
+    "speaker": "Totò e Peppino · La lettera",
+    "duration": 5.41
+  },
+  "conosci": {
+    "url": "./assets/audio/conosci.mp3",
+    "text": "San Gennà… tu già mi conosci a me!",
+    "speaker": "Massimo Troisi · La Smorfia",
+    "duration": 5.2
+  },
+  "ambo": {
+    "url": "./assets/audio/ambo.mp3",
+    "text": "A me mi basta n’ambo… una settimana sì e una settimana no!",
+    "speaker": "La Smorfia · San Gennaro",
+    "duration": 5.75
+  },
+  "perche": {
+    "url": "./assets/audio/perche.mp3",
+    "text": "Ma perché devo morire io? Ma perché non muori tu?",
+    "speaker": "La Smorfia · San Gennaro",
+    "duration": 3.29
+  },
+  "andiamo": {
+    "url": "./assets/audio/andiamo.mp3",
+    "text": "Va bene. Chiaro? Sì. Andiamo!",
+    "speaker": "Totò e Carlo Croccolo",
+    "duration": 2.06
+  },
+  "ricordati": {
+    "url": "./assets/audio/ricordati.mp3",
+    "text": "Ricordati che devi morire! — Va bene.",
+    "speaker": "Il frate e Massimo Troisi",
+    "duration": 4.79
+  },
+  "abbondiamo": {
+    "url": "./assets/audio/abbondiamo.mp3",
+    "text": "Punto. Due punti! Ma sì, fai vedere che abbondiamo!",
+    "speaker": "Totò e Peppino · La lettera",
+    "duration": 5.93
+  },
+  "insalata": {
+    "url": "./assets/audio/insalata.mp3",
+    "text": "Con l’insalata? Non lo capite il filo che c’è?",
+    "speaker": "Totò e Peppino · La lettera",
+    "duration": 7.69
+  },
+  "pescheria": {
+    "url": "./assets/audio/pescheria.mp3",
+    "text": "Buongiorno pescheria!",
+    "speaker": "Gigi Pescheria",
+    "duration": 3.13,
+    "family": "gigi"
+  },
+  "simpatia": {
+    "url": "./assets/audio/simpatia.mp3",
+    "text": "Con affetto e simpatia… buongiorno pescheria!",
+    "speaker": "Gigi Pescheria",
+    "duration": 5.05,
+    "family": "gigi"
+  },
   "annunciazione": {
     "url": "./assets/audio/annunciazione.mp3",
     "text": "ANNUNCIAZIONE! ANNUNCIAZIONE!",
     "speaker": "Lello Arena · La Smorfia",
     "duration": 3.05
-  },
-  "andiamo": {
-    "url": "./assets/audio/andiamo.mp3",
-    "text": "VA BENE. CHIARO? ANDIAMO!",
-    "speaker": "Totò e Carlo Croccolo",
-    "duration": 1.92
   },
   "sei-sordo": {
     "url": "./assets/audio/sei-sordo.mp3",
@@ -1321,12 +1374,6 @@ const voiceSamples={
     "speaker": "Massimo Troisi",
     "duration": 5.68
   },
-  "ricordati": {
-    "url": "./assets/audio/ricordati.mp3",
-    "text": "RICORDATI CHE DEVI MORIRE… VA BENE. MO’ ME LO SEGNO PROPRIO!",
-    "speaker": "Non ci resta che piangere · Troisi e il frate",
-    "duration": 17.45
-  },
   "scio": {
     "url": "./assets/audio/scio.mp3",
     "text": "SCIÒ, SCIÒ, CIUCCIUÈ!",
@@ -1350,18 +1397,6 @@ const voiceSamples={
     "text": "SIGNORINA! QUALE SIGNORINA?",
     "speaker": "Totò e Peppino · La lettera",
     "duration": 5.06
-  },
-  "abbondiamo": {
-    "url": "./assets/audio/abbondiamo.mp3",
-    "text": "PUNTO. DUE PUNTI! MA SÌ, FAI VEDERE CHE ABBONDIAMO!",
-    "speaker": "Totò e Peppino · La lettera",
-    "duration": 8.56
-  },
-  "insalata": {
-    "url": "./assets/audio/insalata.mp3",
-    "text": "CON L’INSALATA? NON LO CAPITE IL FILO CHE C’È?",
-    "speaker": "Totò e Peppino · La lettera",
-    "duration": 9.45
   },
   "faticata": {
     "url": "./assets/audio/faticata.mp3",
@@ -1449,17 +1484,17 @@ const voiceSamples={
   }
 };
 const voiceEvents={
-  vicolo:["sciopero", "giovane", "diretta", "navigatore", "freccia", "pibe", "sospeso", "forcella", "portafoglio", "mollica", "trase"],
-  go:['annunciazione','raccomando','buongiorno','andiamo','importante','cliente'],
-  near:['sei-sordo','aspetta','signorina','hai-scritto','insalata','faticata','cliente','importante'],
-  crash:['ricordati'],
-  pizza:['che-mangiamo','io-pago','abbondiamo','insalata','aggiungere'],
-  power:['celestiale','grazia','raccomando','andiamo','vai-vai','abbondiamo'],
-  magnet:['malocchio','scio','grazia','aiutare','raccomando'],
-  nonna:['sei-sordo','signorina','aspetta','faticata','hai-scritto'],
-  landmark:['abbondiamo','aggiungere','celestiale','buongiorno','cliente']
+  meme:['sciopero','giapponese','giovane','mollica','con-mollica','smollicato','pescheria','simpatia'],
+  go:['annunciazione','raccomando','buongiorno','andiamo','importante','cliente','pescheria','veniamo','simpatia'],
+  near:['sei-sordo','aspetta','signorina','hai-scritto','piacere','faticata','sciopero','perche'],
+  crash:['ricordati','perche','vacche','addio','mo-segno','piacere','sciopero','io-pago'],
+  pizza:['che-mangiamo','io-pago','abbondiamo','insalata','giovane','con-mollica','mollica','smollicato'],
+  power:['celestiale','grazia','raccomando','andiamo','vai-vai','abbondiamo','somma','ambo'],
+  magnet:['malocchio','scio','grazia','aiutare','raccomando','giapponese','conosci'],
+  nonna:['sei-sordo','signorina','aspetta','faticata','hai-scritto','studente','parentesi']
 };
-const audio={ctx:null,enabled:true,gain:null,bgm:null,engine:null,market:null,horns:[],clips:{},currentVoice:null,currentJob:null,pending:[],history:[],lastVoice:-100000,nextVoiceAt:0,gapUntil:0,lastHorn:-100000,nextTrafficHorn:0,started:false,mix:{music:.23,voices:.9,ambience:.62},preview:0};
+const rotation=voiceDeck(voiceSamples,voiceEvents);
+const audio={ctx:null,enabled:true,gain:null,bgm:null,engine:null,market:null,horns:[],currentVoice:null,currentJob:null,pending:[],history:rotation.history,lastVoice:-100000,nextVoiceAt:0,gapUntil:0,lastHorn:-100000,nextTrafficHorn:0,started:false,mix:{music:.23,voices:.9,ambience:.62}};
 try{const saved=JSON.parse(localStorage.getItem('napoli-run-mix')||'null');for(const k of ['music','voices','ambience'])if(Number.isFinite(saved?.[k]))audio.mix[k]=clamp(saved[k],0,1);}catch{}
 function audioElement(url,id,loop=false){const a=new Audio(url);a.loop=loop;a.preload='auto';a.id=id;a.hidden=true;document.body.appendChild(a);return a;}
 function primeAudio(){
@@ -1470,18 +1505,23 @@ function primeAudio(){
   audio.bgm=audio.tracks[audio.track];audio.playTime=0;audio.fade=0;
   audio.engine=audioElement(assetURLs.engine,'motore-reale',true);audio.engine.preservesPitch=false;audio.market=audioElement(assetURLs.market,'mercato-napoli',true);
   for(let i=0;i<2;i++){const horn=audioElement(assetURLs.horn,'clacson-'+i);horn.preservesPitch=false;horn.playbackRate=i===0?1:.87;audio.horns.push(horn);}
-  for(const [key,sample] of Object.entries(voiceSamples)){const clip=audioElement(sample.url,'voce-'+key);clip.volume=audio.mix.voices;clip.onended=()=>finishVoice(clip);clip.onerror=()=>finishVoice(clip);audio.clips[key]=clip;}
   applyAudioMix(true);
 }
 function initAudio(){primeAudio();if(!audio.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(AC)try{audio.ctx=new AC();audio.gain=audio.ctx.createGain();audio.gain.gain.value=.15;audio.gain.connect(audio.ctx.destination);}catch{audio.ctx=null;}}audio.ctx?.resume()?.catch(()=>{});}
 function previewLabel(){const b=$('sampleVoice');if(b){b.disabled=!!audio.currentVoice;b.textContent=audio.currentVoice?'IN ASCOLTO… FINO ALL’ULTIMA PAROLA':'ASCOLTA LA PROSSIMA VOCE ♫';}}
-function finishVoice(clip){if(audio.currentVoice!==clip)return;audio.currentVoice=null;audio.currentJob=null;audio.gapUntil=performance.now()+450;audio.nextVoiceAt=performance.now()+9000+Math.random()*4000;$('voiceCaption').classList.remove('show');previewLabel();applyAudioMix(true);}
+function releaseVoice(){
+  const clip=audio.currentVoice;
+  if(!clip)return;
+  audio.currentVoice=null;
+  clip.onplaying=clip.onended=clip.onerror=null;
+  clip.pause();clip.removeAttribute('src');clip.load();clip.remove();
+}
+function finishVoice(clip){if(audio.currentVoice!==clip)return;releaseVoice();audio.currentJob=null;audio.gapUntil=performance.now()+450;audio.nextVoiceAt=performance.now()+9000+Math.random()*4000;$('voiceCaption').classList.remove('show');previewLabel();applyAudioMix(true);}
 function resetRunAudio(){
   audio.pending.length=0;
-  audio.currentJob=audio.currentVoice=null;
+  releaseVoice();audio.currentJob=null;
   audio.gapUntil=audio.nextVoiceAt=0;audio.lastHorn=audio.lastVoice=-100000;
-  audio.history.length=0;audio.preview=0;
-  for(const clip of [...Object.values(audio.clips),...audio.horns,audio.engine,audio.market]){
+  for(const clip of [...audio.horns,audio.engine,audio.market]){
     if(clip&&(!clip.paused||clip.currentTime)){clip.pause();clip.currentTime=0;}
   }
   $('voiceCaption').classList.remove('show');$('voiceText').textContent='';$('voiceSpeaker').textContent='';
@@ -1519,28 +1559,30 @@ function syncAudio(){
   if(audio.currentVoice){if(!audio.enabled||state==='paused'||audio.mix.voices===0)audio.currentVoice.pause();else if(audio.currentVoice.paused)audio.currentVoice.play().catch(()=>{});}
   applyAudioMix(true);
 }
-function chooseVoice(event){
-  const choices=(voiceEvents[event]||[event]).filter(k=>audio.clips[k]);if(!choices.length)return null;
-  // Prefer the least recently heard group. History survives retries and menu visits.
-  let candidates=choices.filter(k=>!audio.history.slice(-8).includes(k));
-  if(!candidates.length){let oldest=Infinity;candidates=[];for(const k of choices){const rank=audio.history.lastIndexOf(k);if(rank<oldest){oldest=rank;candidates=[k];}else if(rank===oldest)candidates.push(k);}}
-  return candidates[Math.floor(Math.random()*candidates.length)];
-}
 function pumpVoices(){
   if(audio.currentVoice||!audio.enabled||audio.mix.voices===0||state==='paused')return;
   const now=performance.now();audio.pending=audio.pending.filter(j=>j.expires>now);
-  if(now<audio.gapUntil||!audio.pending.length)return;
-  const job=audio.pending.shift(),key=chooseVoice(job.event);if(!key)return;
-  const clip=audio.clips[key];audio.currentVoice=clip;audio.currentJob=job;audio.lastVoice=now;audio.history.push(key);if(audio.history.length>40)audio.history.shift();
-  clip.currentTime=0;clip.volume=audio.mix.voices;const sample=voiceSamples[key];$('voiceText').textContent=sample.text;$('voiceSpeaker').textContent=sample.speaker;$('voiceCaption').classList.add('show');previewLabel();
+  if(!audio.pending.length || (now<audio.gapUntil && audio.pending[0].event!=='preview'))return;
+  const job=audio.pending.shift(),key=rotation.choose(job.event);
+  const sample=voiceSamples[key],clip=audioElement(sample.url,'voce-'+key);
+  audio.currentVoice=clip;audio.currentJob=job;audio.lastVoice=now;
+  clip.onended=clip.onerror=()=>finishVoice(clip);
+  clip.onplaying=()=>{
+    clip.onplaying=null; // Resuming after a pause is still the same line.
+    rotation.played(key);
+    $('voiceText').textContent=sample.text;$('voiceSpeaker').textContent=sample.speaker;
+    $('voiceCaption').classList.add('show');
+    if(job.event==='preview' && $('sampleCaption'))$('sampleCaption').textContent=sample.speaker+' — '+sample.text;
+  };
+  clip.volume=audio.mix.voices;previewLabel();
   clip.play().then(()=>{if(audio.currentVoice===clip)applyAudioMix(true);}).catch(()=>finishVoice(clip));applyAudioMix(true);
 }
 function voice(event,priority=false){
   if(!audio.enabled||audio.mix.voices===0||state==='paused')return false;
-  const now=performance.now();if(!priority&&(audio.currentVoice||(now<audio.nextVoiceAt&&event!=='vicolo')||now<audio.gapUntil||audio.pending.length))return false;
-  if(!(voiceEvents[event]||[event]).some(k=>audio.clips[k]))return false;
+  const now=performance.now();if(!priority&&(audio.currentVoice||(now<audio.nextVoiceAt&&event!=='meme')||now<audio.gapUntil||audio.pending.length))return false;
+  if(!voiceEvents[event]&&!voiceSamples[event]&&event!=='preview')return false;
   if(audio.currentJob?.event===event||audio.pending.some(j=>j.event===event))return false;
-  const lasting=event==='go'||!!voiceSamples[event];const job={event,expires:event==='crash'?Infinity:now+(lasting?20000:priority?5000:3000)};
+  const lasting=event==='preview'||event==='go'||!!voiceSamples[event];const job={event,expires:event==='crash'?Infinity:now+(lasting?20000:priority?5000:3000)};
   if(event==='crash')audio.pending.length=0;
   if(audio.pending.length>=2)audio.pending.pop();audio.pending.push(job);pumpVoices();return true;
 }
@@ -1632,7 +1674,7 @@ function pauseGame(){
     pausedFrom=state;setState('paused');showModal(`<div class="modal-eyebrow">NA TAZZULELLA ’E CAFÈ?</div><h2>UN ATTIMO DI PACE.</h2><p>Pure i motorini, ogni tanto, si fermano.</p><div id="pauseSettings"></div><button class="primary" id="resume">RIPRENDI <span>▶</span></button><button class="secondary" id="backMenu">TORNA AL MENU</button>`,false);$('pauseSettings').append(graphics.parentElement,$('audio'));$('resume').focus();$('resume').onclick=resume;$('backMenu').onclick=goMenu;}else if(state==='paused')resume();}
 function resume(){closeModal();setState(pausedFrom);last=performance.now();}
 function goMenu(){graphics.parentElement.querySelector('span').textContent='Grafica';closeModal();reset();setState('menu');$('bestMenu').textContent=best.toLocaleString('it-IT');}
-function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Segui le fette. Una fila intera vale un ordine. Completa tre ordini nella stessa tappa per guadagnare 500 punti e un salvataggio automatico. Puoi tenerne uno alla volta.</p><p>Nel Giro del giorno hai 2.700 metri per fare più punti possibile. Il percorso cambia a mezzanotte. Nella corsa libera il viaggio continua anche dopo la sesta tappa.</p><p>Segui gli archi di pizza per saltare e passa sotto il telo azzurro in scivolata. La freccia ambra anticipa lo spostamento di un motorino o di un pallone. Schiva i motorini all’ultimo per aumentare il moltiplicatore. Passa sopra un ostacolo all’apice del salto o scivola all’ultimo per guadagnare 125 punti base.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">28 registrazioni e 11 parodie con voci sintetiche, anche in dialetto e con linguaggio esplicito. RIPROVA interrompe le battute precedenti.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;const keys=Object.keys(voiceSamples),key=keys[audio.preview++%keys.length];voice(key,true);$('sampleCaption').textContent=voiceSamples[key].speaker+' — '+voiceSamples[key].text;};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
+function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Segui le fette. Una fila intera vale un ordine. Completa tre ordini nella stessa tappa per guadagnare 500 punti e un salvataggio automatico. Puoi tenerne uno alla volta.</p><p>Nel Giro del giorno hai 2.700 metri per fare più punti possibile. Il percorso cambia a mezzanotte. Nella corsa libera il viaggio continua anche dopo la sesta tappa.</p><p>Segui gli archi di pizza per saltare e passa sotto il telo azzurro in scivolata. La freccia ambra anticipa lo spostamento di un motorino o di un pallone. Schiva i motorini all’ultimo per aumentare il moltiplicatore. Passa sopra un ostacolo all’apice del salto o scivola all’ultimo per guadagnare 125 punti base.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">${Object.keys(voiceSamples).length} clip con voci reali, anche in dialetto e con linguaggio esplicito. RIPROVA interrompe le battute precedenti.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a> · <a href="https://youtu.be/y7KECVpRhek" target="_blank" rel="noopener">Sciopero</a> · <a href="https://youtu.be/ztHILM9J98U" target="_blank" rel="noopener">Fanpage.it</a> · <a href="https://youtu.be/2oylmxMYHZ8" target="_blank" rel="noopener">Donato</a> · <a href="https://youtu.be/smbdp5U6tyQ" target="_blank" rel="noopener">surmacchio</a> · <a href="https://youtu.be/dckH_6ZgkQA" target="_blank" rel="noopener">Lara Rapelli</a> · <a href="https://youtu.be/K-O5TPdRSsM" target="_blank" rel="noopener">Patatine</a> · <a href="https://youtu.be/j9UDDz6OXdg" target="_blank" rel="noopener">Gigi</a> · <a href="https://youtu.be/NGrAgRsQg3k" target="_blank" rel="noopener">Simpatia</a> · <a href="https://youtu.be/IGAhH3ZWink" target="_blank" rel="noopener">La somma</a> · <a href="https://youtu.be/ujfFStAmLdE" target="_blank" rel="noopener">Il piacere</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;voice('preview',true);};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
 const accident={
   ball:'Salta il pallone o cambia corsia.',laundry:'Scorri in basso per passare sotto il bucato.',
   cart:'Evita il carretto cambiando corsia.',chair:'Spostati di lato per evitare la sedia.',
@@ -1861,7 +1903,7 @@ function update(dt,t){
   if(isMoving){elapsed+=dt;const band=pace(elapsed);
     if(band.gear!==gear){gear=band.gear;toast('RITMO ×'+gear,1.15,false);}
     speed=band.speed*(power==='espresso'?1.14:1);
-    if(elapsed>=nextJoke&&voice('vicolo'))nextJoke=elapsed+15+Math.random()*10;
+    if(elapsed>=nextJoke&&voice('meme'))nextJoke=elapsed+15+Math.random()*10;
     fillRoad();
     const dz=daily?Math.min(finishLine-distance,speed*dt):speed*dt;distance+=dz;distancePoints+=dz*10*multiplier();
     playerX=lerp(playerX,lanes[lane],1-Math.exp(-13*dt));
@@ -2083,5 +2125,5 @@ addEventListener('keydown',unlockMenu);
 document.addEventListener('visibilitychange',()=>{if(state==='menu')syncAudio();});
 
 // Read-only diagnostics for repeatable local validation.
-window.napoliRun={getState:()=>({state,daily,won,precision,seed,route:[...route],deliveries,stamps,rescue,grace,fps,quality,gear,elapsed,width:renderer.domElement.width,height:renderer.domElement.height,distance,score,coins,perfect,chain,best,speed,lane,playerX,jumpY,slide,power,combo,zone,audio:{track:state==='menu'?audio.menu?.id:audio.bgm?.id,playTime:audio.playTime,voice:audio.currentVoice?.id||null,voiceTime:audio.currentVoice?.currentTime||0,pending:audio.pending.map(j=>j.event),voices:Object.keys(voiceSamples).length,engineVolume:audio.engine?.volume||0,history:audio.history.slice(-8)},objects:objects.map(o=>({type:o.type,lane:o.lane,from:o.from,x:o.mesh.position.x,z:o.z,key:o.key,driveSpeed:o.driveSpeed}))})};
+window.napoliRun={getState:()=>({state,daily,won,precision,seed,route:[...route],deliveries,stamps,rescue,grace,fps,quality,gear,elapsed,width:renderer.domElement.width,height:renderer.domElement.height,distance,score,coins,perfect,chain,best,speed,lane,playerX,jumpY,slide,power,combo,zone,audio:{track:state==='menu'?audio.menu?.id:audio.bgm?.id,playTime:audio.playTime,voice:audio.currentVoice?.id||null,voiceTime:audio.currentVoice?.currentTime||0,pending:audio.pending.map(j=>j.event),voices:Object.keys(voiceSamples).length,engineVolume:audio.engine?.volume||0,history:audio.history.slice()},objects:objects.map(o=>({type:o.type,lane:o.lane,from:o.from,x:o.mesh.position.x,z:o.z,key:o.key,driveSpeed:o.driveSpeed}))})};
 

@@ -27,28 +27,28 @@ Constraints: Edge-to-edge texture. No surrounding street or building, no perspec
 
 `dist/assets/tarantella.wav`: composizione originale di 32 battute in 6/8, lunga 27,84 secondi e ripetuta in ciclo, sintetizzata per questo gioco con mandolino, timbro di fisarmonica, basso e tamburello.
 
-`dist/assets/audio/*.mp3`: 28 estratti di registrazioni umane reali. Nessuna voce sintetica o clonata. Sono conservati interi turni di dialogo, compresa la risposta quando necessaria, con margini ai bordi e circa 0,2 s di coda silenziosa. I due vecchi frammenti isolati «Com’è?» e «Va bene» sono sostituiti dal dialogo completo. «Mo’ me lo segno» mantiene anche «Non vi preoccupate»; lo scongiuro conserva il seguito «aglio, fravaglio…».
+Le **44 battute** sono registrazioni umane da 2 a 8 secondi. I sottotitoli identificano la battuta e talvolta abbreviano il dialogo. Alcune contengono linguaggio esplicito. Le tre risposte sulla mollica e i due saluti di Gigi provengono da riprese distinte.
 
-Equalizzazione leggera (85–8500 Hz), normalizzazione delle voci a −16 LUFS, picchi limitati a −2 dBTP. Le brevissime dissolvenze di 8 e 20 ms evitano clic, senza accorciare il contenuto della battuta. Durate nominali incluse di seguito; il decoder MP3 può variare di qualche centesimo.
+Le nuove clip e i quattro tagli aggiornati (andiamo, ricordati, abbondiamo, insalata) hanno filtro passa-alto a 82 Hz, leggera compressione, normalizzazione intorno a −16 LUFS, brevi dissolvenze e una coda di silenzio. MP3 mono a 44,1 kHz e 128 kbit/s. Le durate includono la coda. Per il turista ho usato [l’intervista di Fanpage.it](https://www.fanpage.it/napoli/sono-giapponese-ecco-come-e-nato-il-video-diventato-virale-sul-web/) invece della [ripubblicazione](https://youtu.be/4hUDOyqIN_c). La [storia del saluto di Gigi](https://www.fanpage.it/innovazione/tecnologia/da-dove-nasce-quel-buongiorno-pescheria-che-sta-intasando-tiktok/) documenta il tormentone.
 
-I campioni cinematografici e televisivi restano dei rispettivi titolari; le pubblicazioni consultate non dichiarano una licenza aperta. Il gioco resta privato e non commerciale. Le registrazioni non fanno pronunciare agli interpreti frasi nuove e non implicano una loro partecipazione o approvazione. Le scritte comiche di gioco sono originali; i sottotitoli audio identificano la battuta, talvolta con un estratto del dialogo più lungo. Il performer di strada non è identificato come Peppino De Filippo.
+Le registrazioni restano dei rispettivi titolari e sono escluse dalla licenza MIT. I collegamenti documentano le fonti e i canali di pubblicazione. Non implicano autorizzazioni o partecipazione degli interpreti al gioco. Per i vocali anonimi è indicato il contesto.
 
 | File | Interprete / contesto | Intervallo nella fonte | Durata | Fonte |
 |---|---|---|---|---|
 | `annunciazione.mp3` | Lello Arena · La Smorfia | 133.10–135.95 s | 3.05 s | [La Smorfia — L’annunciazione](https://www.youtube.com/watch?v=jnMySGnMWV0) |
-| `andiamo.mp3` | Totò e Carlo Croccolo | 13.52–15.24 s | 1.92 s | [47 morto che parla — Ripley’s Home Video](https://www.youtube.com/watch?v=JfQo52M08qA) |
+| `andiamo.mp3` | Totò e Carlo Croccolo | 13.49–15.29 s | 2.06 s | [Ripley’s Home Video · 47 morto che parla](https://www.youtube.com/watch?v=JfQo52M08qA) |
 | `sei-sordo.mp3` | Totò e Carlo Croccolo | 0.58–4.87 s | 4.49 s | [47 morto che parla — Ripley’s Home Video](https://www.youtube.com/watch?v=JfQo52M08qA) |
 | `io-pago.mp3` | Totò | 41.13–45.45 s | 4.52 s | [47 morto che parla — Ripley’s Home Video](https://www.youtube.com/watch?v=JfQo52M08qA) |
 | `vai-vai.mp3` | Totò | 23.10–26.80 s | 3.90 s | [47 morto che parla — Ripley’s Home Video](https://www.youtube.com/watch?v=JfQo52M08qA) |
 | `che-mangiamo.mp3` | Carlo Croccolo e Totò | 15.23–17.94 s | 2.91 s | [47 morto che parla — Ripley’s Home Video](https://www.youtube.com/watch?v=JfQo52M08qA) |
 | `mo-segno.mp3` | Massimo Troisi | 13.24–18.72 s | 5.68 s | [Non ci resta che piangere — scena del frate](https://www.youtube.com/watch?v=eBP9QDSr0HI) |
-| `ricordati.mp3` | Non ci resta che piangere · Troisi e il frate | 1.50–18.75 s | 17.45 s | [Non ci resta che piangere — scena del frate](https://www.youtube.com/watch?v=eBP9QDSr0HI) |
+| `ricordati.mp3` | Il frate e Massimo Troisi | 5.49–10.11 s | 4.79 s | [Non ci resta che piangere](https://www.youtube.com/watch?v=eBP9QDSr0HI) |
 | `scio.mp3` | Scongiuro di strada · Napoli | 0.48–7.24 s | 6.96 s | [Sciò sciò ciucciuvè — Agostino De Martino, Seguimi per Napoli](https://www.youtube.com/watch?v=0_KVeQpHjWY) |
 | `malocchio.mp3` | Scongiuro di strada · Napoli | 7.18–12.30 s | 5.32 s | [Sciò sciò ciucciuvè — Agostino De Martino, Seguimi per Napoli](https://www.youtube.com/watch?v=0_KVeQpHjWY) |
 | `hai-scritto.mp3` | Totò e Peppino · La lettera | 8.06–14.02 s | 6.16 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
 | `signorina.mp3` | Totò e Peppino · La lettera | 24.91–29.77 s | 5.06 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
-| `abbondiamo.mp3` | Totò e Peppino · La lettera | 104.20–112.56 s | 8.56 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
-| `insalata.mp3` | Totò e Peppino · La lettera | 126.65–135.90 s | 9.45 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
+| `abbondiamo.mp3` | Totò e Peppino · La lettera | 104.20–109.96 s | 5.93 s | [La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
+| `insalata.mp3` | Totò e Peppino · La lettera | 126.88–134.40 s | 7.69 s | [La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
 | `faticata.mp3` | Totò e Peppino · La lettera | 182.16–184.93 s | 2.97 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
 | `parentesi.mp3` | Totò e Peppino · La lettera | 248.98–251.74 s | 2.96 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
 | `aggiungere.mp3` | Totò e Peppino · La lettera | 253.94–258.60 s | 4.86 s | [Totò e Peppino — La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
@@ -63,6 +63,22 @@ I campioni cinematografici e televisivi restano dei rispettivi titolari; le pubb
 | `importante.mp3` | Massimo Troisi · La Smorfia | 55.44–60.12 s | 4.88 s | [La Smorfia — L’annunciazione](https://www.youtube.com/watch?v=jnMySGnMWV0) |
 | `aspetta.mp3` | Massimo Troisi · La Smorfia | 118.20–120.15 s | 2.15 s | [La Smorfia — L’annunciazione](https://www.youtube.com/watch?v=jnMySGnMWV0) |
 | `celestiale.mp3` | La Smorfia · L’annunciazione | 160.00–167.40 s | 7.60 s | [La Smorfia — L’annunciazione](https://www.youtube.com/watch?v=jnMySGnMWV0) |
+| `sciopero.mp3` | Intervista sullo sciopero · Napoli | 0.33–4.14 s | 3.98 s | [Internet Cultura](https://www.youtube.com/watch?v=y7KECVpRhek) |
+| `giapponese.mp3` | Luca Iavarone e un turista · Fanpage.it | 242.36–246.96 s | 4.77 s | [Fanpage.it · Miracolo di San Gennaro](https://www.youtube.com/watch?v=ztHILM9J98U) |
+| `giovane.mp3` | Vocale delle patatine · Napoli | 1.40–9.06 s | 7.83 s | [Intrattenimentoweb · Messaggi vocali](https://www.youtube.com/watch?v=K-O5TPdRSsM) |
+| `mollica.mp3` | Donato De Caprio e cliente | 18.68–20.86 s | 2.35 s | [Lo Smollicatore · Il cocchione dell’estate](https://www.youtube.com/watch?v=2oylmxMYHZ8) |
+| `con-mollica.mp3` | Donato De Caprio e surmacchio | 15.49–18.86 s | 3.54 s | [surmacchio shorts · Ai Monti Lattari](https://www.youtube.com/watch?v=smbdp5U6tyQ) |
+| `smollicato.mp3` | Donato De Caprio e Lara Rapelli | 19.57–24.38 s | 4.98 s | [Lo Smollicatore · Il panino selvaggio](https://www.youtube.com/watch?v=dckH_6ZgkQA) |
+| `somma.mp3` | Totò · Totò, Peppino e i giovani d’oggi | 66.46–69.80 s | 3.51 s | [EnnaVivi · È la somma che fa il totale](https://www.youtube.com/watch?v=IGAhH3ZWink) |
+| `piacere.mp3` | Totò | 17.02–20.24 s | 3.39 s | [Le Migliori Scene Di Totò](https://www.youtube.com/watch?v=ujfFStAmLdE) |
+| `veniamo.mp3` | Totò e Peppino · La lettera | 55.21–60.55 s | 5.51 s | [La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
+| `vacche.mp3` | Totò e Peppino · La lettera | 96.72–100.60 s | 4.05 s | [La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
+| `studente.mp3` | Totò e Peppino · La lettera | 195.91–201.15 s | 5.41 s | [La lettera](https://www.youtube.com/watch?v=SzrEfkjdzgw) |
+| `conosci.mp3` | Massimo Troisi · La Smorfia | 8.49–13.52 s | 5.20 s | [Rai · San Gennaro](https://www.youtube.com/watch?v=XzM4Mbrp14U) |
+| `ambo.mp3` | La Smorfia · San Gennaro | 168.04–173.62 s | 5.75 s | [Rai · San Gennaro](https://www.youtube.com/watch?v=XzM4Mbrp14U) |
+| `perche.mp3` | La Smorfia · San Gennaro | 116.94–120.06 s | 3.29 s | [Rai · San Gennaro](https://www.youtube.com/watch?v=XzM4Mbrp14U) |
+| `pescheria.mp3` | Gigi Pescheria | 16.12–19.08 s | 3.13 s | [Luigi Giggiolone Fanpage · Primo urlo](https://www.youtube.com/watch?v=j9UDDz6OXdg) |
+| `simpatia.mp3` | Gigi Pescheria | 14.64–19.52 s | 5.05 s | [Tony Mega Show · Buongiorno Pescheria 1](https://www.youtube.com/watch?v=NGrAgRsQg3k) |
 
 - **Motore di scooter reale**, *Gilera Runner 2007 revs backfire cold idle*, **lovretta**, [Freesound 140384](https://freesound.org/people/lovretta/sounds/140384/), **CC0**. Gilera Runner SP50 a due tempi. Intervallo 2,5–14,5 s, equalizzato, normalizzato a −18 LUFS e montato con giunzione incrociata di 0,6 s in un loop di 10,8 s. Volume e regime crescono all’avvicinarsi dei motorini. Riproduzione diretta HTML Audio, senza dipendenza dall’avvio di AudioContext.
 - **Clacson reale**, *car_horn.wav*, **KRAFTWERK2K1**, [Freesound 32417](https://freesound.org/people/KRAFTWERK2K1/sounds/32417/), **CC0**. Impulso intero di 0,919 s, con 0,1 s di coda; normalizzato a −15 LUFS. Piccole variazioni di intonazione; intervallo minimo di 4,5 s tra clacson. Il volume scende durante una battuta.
@@ -117,7 +133,3 @@ La mappa di rilievo `basoli-normali.webp` e le texture `asfalto.webp`, `intonaco
 La risorsa `dist/assets/volti.json` deriva dalla testa della mesh hm08 di MakeHuman e dai suoi morph anatomici. La mesh è stata ritagliata e semplificata a 2.727 triangoli per volto. Gli otto volti condividono la topologia. Il file include anche le superfici di riferimento per le acconciature e i punti di attacco per occhi e sopracciglia. Mesh e morph originali sono stati rilasciati in CC0. I crediti indicati nei file sorgente comprendono Manuel Bastioni per i morph, Data Collection AB, Joel Palmius e Jonas Hauquier. [Mesh e dichiarazione CC0](https://github.com/makehumancommunity/makehuman/blob/master/makehuman/data/3dobjs/base.obj) · [Morph MakeHuman](https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data/targets) · [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
 
 Corpi vestiti, accessori, acconciature, pose e animazione sono stati realizzati per Napoli Run. Le texture originali `tessuto-lino.webp` e `tessuto-righe.webp` da 1.024 × 512 pixel sono distribuite con la licenza MIT del gioco.
-
-## Voci del vicolo
-
-Gli 11 file `dist/assets/audio/vicolo-*.wav` contengono battute e parodie realizzate per il gioco con le voci italiane sintetiche di Windows, montate e normalizzate in locale. Alcuni testi sono espliciti. Nessun audio è estratto dai social. Riferimenti per le battute sullo [sciopero](https://napoli.fanpage.it/a-faccia-ro-ca-o-il-ragazzo-contento-dello-sciopero-a-scuola-si-e-laureato/), su [Giovane](https://www.calcionapoli24.it/social/scusi-giovane-ssc-napoli-show-via-social-presenta-cos-il-nuovo-acquisto-n676451.html), su [Con mollica o senza](https://www.rainews.it/tgr/piemonte/articoli/2025/02/apre-a-torino-con-mollica-o-senza-lunghe-code-di-giovanissimi-2dee6924-523e-4676-b17e-cda137a00dd7.html) e su [Jesce ’o male e trase ’o bene](https://www.domanipress.it/jesce-o-male-e-trase-o-bene-perche-il-mantra-di-zia-scio-scio-dice-molto-dellitalia-di-oggi/).

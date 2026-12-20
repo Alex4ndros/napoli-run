@@ -48,11 +48,9 @@ La prima opportunità si presenta nella prima fila a partire da 355 m. Le altre 
 
 ## Audio e grafica
 
-Tarantella originale in 6/8, con mandolino, fisarmonica, basso e tamburello sintetizzati. **28 campioni umani reali** di Totò, Peppino De Filippo, Carlo Croccolo, Massimo Troisi, La Smorfia e uno scongiuro registrato per strada. Sono estratti delle battute originali, con turni di dialogo completi e margini alle estremità. Nessuna voce clonata. Restano i fumetti napoletani e la battuta originale del gioco «T’aggio ditto ’e sta’ accorto!».
+Tarantella originale in 6/8, con mandolino, fisarmonica, basso e tamburello sintetizzati. **44 registrazioni umane** di 2–8 secondi. Totò, Peppino De Filippo, Carlo Croccolo, Massimo Troisi e La Smorfia si alternano alle voci di strada, allo sciopero, all’intervista di Fanpage, al vocale delle patatine e alle diverse risposte e chiamate di Donato e Gigi. Alcune battute contengono espressioni volgari.
 
-Al game over si sente sempre lo scambio completo del frate e di Troisi da *Non ci resta che piangere*: da «Ricordati che devi morire» a «Va bene… mo’ me lo segno proprio», compreso il seguito finale. È un unico campione continuo di circa 17 secondi. RIPROVA lo interrompe e cancella la coda audio.
-
-Al primo GIOCA parte subito «Annunciazione! Annunciazione!». Nei tentativi successivi il saluto cambia. Collisioni e bonus lasciano finire la voce in corso e accodano la successiva. Pausa e ♫ OFF sospendono le voci senza riavvolgerle; alla ripresa si sente il seguito. Le reazioni ordinarie hanno 9–13 secondi di respiro dalla fine della precedente. Durante la corsa si aggiungono 11 intermezzi sintetici casuali, con alcune espressioni volgari. Nelle istruzioni, «ASCOLTA LA PROSSIMA VOCE» passa in rassegna tutti i 39 campioni e resta disabilitato fino alla fine di ciascuno.
+Il gioco mescola i campioni privilegiando le reazioni adatte alla situazione e le voci meno usate. Tra due ascolti della stessa clip passano almeno 20 altre battute, anche con RIPROVA e nelle anteprime. La cronologia dura finché la pagina rimane aperta. RIPROVA interrompe il dialogo e svuota la coda. Pausa e ♫ OFF sospendono la voce. Nelle istruzioni puoi ascoltare la prossima clip.
 
 Nuovo motore reale di un **Gilera Runner SP50 a due tempi**, più presente e dinamico all’avvicinarsi degli scooter, ambiente del mercato di Porta Nolana e clacson registrati occasionali, distanziati di almeno 4,5 secondi. Musica e rumori si abbassano mentre parla qualcuno. Tre regolazioni separate per musica, voci e strada, salvate localmente. Three.js r169 incluso con licenza MIT; fonti, intervalli dei campioni e attribuzioni in `ASSETS.md`.
 

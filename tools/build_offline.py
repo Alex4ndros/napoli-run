@@ -21,7 +21,7 @@ def build():
     html = (DIST / "index.html").read_text(encoding="utf-8")
     css = (DIST / "style.css").read_text(encoding="utf-8")
     game = (DIST / "game.js").read_bytes().decode("utf-8")
-    game = re.sub(r"""(?P<quote>['"])\./(?P<path>(?:(?:assets|vendor)/[^'"]+|(?:characters|course)\.js))(?P=quote)""", embed, game)
+    game = re.sub(r"""(?P<quote>['"])\./(?P<path>(?:(?:assets|vendor)/[^'"]+|(?:characters|course|voices)\.js))(?P=quote)""", embed, game)
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
     html = html.replace('<script type="module" src="game.js"></script>',
                         f'<script type="module">{game}</script>')
