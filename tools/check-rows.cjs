@@ -1,27 +1,57 @@
-const fs=require('fs'),assert=require('node:assert/strict');
-const src=fs.readFileSync('dist/game.js','utf8');
-const lanes=[-3,0,3],PLAYER_Z=4,clamp=(x,l,h)=>Math.max(l,Math.min(x,h)),lerp=(x,y,t)=>x+(y-x)*t;
-let row=0,previousGap=1,elapsed=0,speed=18,spawnDistance=0,distance=0,nextPowerTime=18,powerSerial=0,zone=0;
-let obst=[],pizzas=[],cross=0,forced=0,decoys=0;
-const districtAt=()=>zone;
-function createObstacle(type,lane,z,variant){
- let o={type,lane,z,mesh:{position:{x:lanes[lane]},rotation:{},userData:{leather:{position:{},rotation:{}}}}};obst.push(o);return o;
+// Run from the repository root with Node.js. Uses the same generator as both builds.
+const assert=require('node:assert/strict');
+
+async function check(){
+  const {pace,itinerary,course,lowObstacles,districtLength,finishLine}=await import('../dist/course.js');
+  assert.equal(pace(0).speed,18);
+  assert.deepEqual(pace(270),{speed:49.5,gear:10});
+  assert.deepEqual(pace(540),pace(270));
+  const stats={rows:0,cross:0,forced:0,arcs:0,daily:0};
+  for(let seed=1;seed<=200;seed++){
+    const route=itinerary(seed);
+    assert.deepEqual(route,itinerary(seed));
+    assert.equal(new Set(route).size,6);
+    assert.equal(itinerary(seed,seed%6)[0],seed%6);
+    const road=course(seed,route),replay=course(seed,route);
+    const orders=Array(6).fill(0);
+    let last=0,lane=1;
+    for(let i=0;i<300;i++){
+      const row=road.take();
+      assert.deepEqual(row,replay.take());
+      const {at,path,hazards,slices,speed,zone}=row;
+      stats.rows++;
+      if(at<finishLine)orders[Math.floor(at/districtLength)]++;
+      assert.equal(zone,route[Math.floor(at/districtLength)%6]);
+      assert(Math.abs(path-lane)<=1);
+      assert((at-last)/(speed*1.14)>.94,'insufficient time even with espresso');
+      assert.equal(new Set(hazards.map(o=>o.lane)).size,hazards.length);
+      const target=hazards.find(o=>o.lane===path);
+      if(hazards.length===3){stats.forced++;assert(target);}
+      if(target){
+        assert(target.type==='laundry'||lowObstacles.includes(target.type));
+        if(target.type!=='laundry')stats.arcs++;
+      }
+      for(const o of hazards)if(o.lane!==o.from){
+        stats.cross++;
+        assert.equal(Math.abs(o.from-o.lane),1);
+        assert.equal(o.from,path);
+        assert.notEqual(o.lane,path);
+      }
+      for(const slice of slices){
+        assert.equal(slice.lane,path);
+        assert.equal(Math.floor(at/districtLength),Math.floor(slice.at/districtLength));
+        for(const boost of [1,1.14]){
+          const t=(slice.at-at)/(speed*boost);
+          const height=target&&target.type!=='laundry'?2.16-13.5*t*t:0;
+          assert(Math.abs(slice.y-(height+1.05))<1.5);
+        }
+      }
+      last=at;lane=path;
+    }
+    assert(orders.every(n=>n>=3));
+    stats.daily++;
+  }
+  assert(stats.cross>0&&stats.forced>0&&stats.arcs>0);
+  console.log(stats);
 }
-function createCoin(l){pizzas.push(l)}
-function createPower(){}
-function crossing(o,from,to){o.from=from;o.lane=to;o.indicator={children:[{material:{color:{setHex(){}}}}]}}
-eval(src.slice(src.indexOf('const districtObstacles'),src.indexOf('function crossing'))+src.slice(src.indexOf('function moveAcross'),src.indexOf('const solePoint'))+`
-for(let i=0;i<12000;i++){
- zone=i%6;elapsed=i%301;speed=(18+9.5*Math.min(9,elapsed/30))*(i%2?1:1.14);
- obst=[];pizzas=[];const before=spawnDistance;spawnRow();
- assert(spawnDistance-before>=speed*.8099);
- assert.equal(new Set(obst.map(o=>o.lane)).size,obst.length);
- if(obst.length===3){forced++;assert(obst.some(o=>lowObstacles.includes(o.type)||o.type==='laundry'))}
- if(obst.some(o=>o.lane===pizzas[0]))decoys++;
- for(const o of obst)if(o.indicator){
-  cross++;assert.equal(Math.abs(o.from-o.lane),1);
-  o.z=4-o.warning*.95;moveAcross(o);assert(o.indicator.visible);assert.equal(o.mesh.position.x,lanes[o.from]);
-  o.z=4-o.warning*.2;moveAcross(o);assert.equal(o.mesh.position.x,lanes[o.lane]);assert(!o.indicator.visible);
- }
-}
-console.log({cross,forced,decoys})`);
+check().catch(e=>{console.error(e);process.exitCode=1;});

@@ -1,8 +1,16 @@
 # Napoli Run — Motorini Madness
 
-Un endless runner 3D di Alessandro (Alex4ndros), sviluppato con OpenAI Codex. Scegli la partenza fra sei luoghi di Napoli, attraversa il mercato di Porta Nolana o Piazza del Plebiscito, schiva i motorini e raccogli pizza. A ogni partita cambia l’ordine delle tappe successive.
+**[Gioca nel browser](https://alex4ndros.github.io/napoli-run/dist/)** · **[Scarica il gioco offline in ZIP](https://github.com/Alex4ndros/napoli-run/releases/latest/download/NAPOLI-RUN.zip)**
 
-**Gioca gratuitamente** scaricando `NAPOLI-RUN.html` e aprendolo con un browser WebGL. Include l'intero gioco e funziona offline. Il sorgente leggibile con le risorse separate si trova in `dist/`. Dopo una modifica a `dist/`, il comando `python3 tools/build_offline.py` rigenera la copia offline. Comandi e istruzioni sono in [LEGGIMI.md](LEGGIMI.md).
+Su Android apri il primo link per giocare subito. Per giocare senza rete, scarica lo ZIP, estrai `NAPOLI-RUN.html` nell’app File e aprilo con un browser che supporta WebGL 2. Se hai già un file `.html.txt`, scarica lo ZIP da qui. Il pulsante Raw del sorgente può salvare una copia come testo.
+
+## Sfida un amico
+
+Scegli **Giro del giorno**. Avete lo stesso percorso di 2.700 metri se sui vostri dispositivi è impostata la stessa data. Alla fine premi **Copia risultato** per confrontare i punti. Non serve un account.
+
+In **Corsa libera** scegli la partenza e continua oltre il sesto quartiere. Segui le fette, salta lungo gli archi e scivola sotto i teli azzurri. Tre ordini in una tappa valgono un salvataggio automatico.
+
+Un gioco 3D di Alessandro (Alex4ndros), sviluppato con OpenAI Codex. [Comandi, regole e sviluppo](LEGGIMI.md) · [Ultima versione](https://github.com/Alex4ndros/napoli-run/releases/latest)
 
 ## Licenze e materiali
 
