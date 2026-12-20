@@ -309,7 +309,7 @@ function scooter(p,variant=0){const g=group(p);const colors=[0xef6d4e,0x4bb8b4,0
 }
 
 const runner=group();runner.position.set(0,0,PLAYER_Z);const runnerShadow=shadow(runner,.6,.43);const body=group(runner);body.rotation.y=Math.PI;
-const athlete=cast.avatar(body,{role:'runner',index:0,color:0x087f9d,hat:'cap'});
+const athlete=cast.avatar(body,{role:'runner',index:0,color:0x039ad0,hat:'cap'});
 // A single curved strip sewn to the left shoulder, with a pinned edge and a loose hem.
 // The cloth wraps behind the nape, follows both shoulders and overlaps the knot.
 const wrap=new THREE.CatmullRomCurve3([
@@ -1020,7 +1020,7 @@ function batchStatic(g) {
       matrix.multiplyMatrices(inverse,part.matrixWorld);
       normalMatrix.getNormalMatrix(matrix);
       for (let i=0;i<attributes.position.count;i++) {
-        if (mat===cityColors) part.material.color.toArray(colors,(base+i)*3);
+        if(colors && !attributes.color)(part.userData.tint||part.material.color).toArray(colors,(base+i)*3);
         point.fromBufferAttribute(attributes.position,i).applyMatrix4(matrix).toArray(positions,(base+i)*3);
         normal.fromBufferAttribute(attributes.normal,i).applyNormalMatrix(normalMatrix).toArray(normals,(base+i)*3);
       }
@@ -2063,6 +2063,7 @@ function frame(now){
       else if(child.material?.isMeshBasicMaterial&&child.material.map)child.visible=z>-78;
     }
   }
+  athlete.prepareView(camera);
   renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);

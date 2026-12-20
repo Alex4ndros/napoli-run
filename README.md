@@ -16,4 +16,4 @@ Un gioco 3D di Alessandro (Alex4ndros), sviluppato con OpenAI Codex. [Comandi, r
 
 Il codice originale dell'autore è distribuito con licenza [MIT](LICENSE). Three.js mantiene la [licenza del progetto](dist/vendor/LICENSE-three.txt). Per immagini, musica, registrazioni e altri materiali valgono le condizioni e le attribuzioni descritte in [ASSETS.md](ASSETS.md).
 
-L'autore ha confermato il 21 novembre 2026 di avere i permessi per la distribuzione pubblica di questa versione, comprese le voci e fotografie di terzi. Le indicazioni di uso privato in ASSETS.md documentano lo stato precedente. Il permesso di distribuzione del gioco non attribuisce la licenza MIT ai materiali di terzi.
+La conferma dei permessi di distribuzione del 21 novembre 2026 si riferisce ai materiali presenti in quella data. Per gli estratti aggiunti con la versione 2.1 sono indicate le fonti in [ASSETS.md](ASSETS.md). La licenza MIT riguarda il codice originale e non si estende alle registrazioni di terzi.

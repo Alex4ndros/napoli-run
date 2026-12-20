@@ -60,7 +60,7 @@ I dettagli sull’immagine generata e il prompt sono in `ASSETS.md`.
 
 ## Verifica
 
-Dalla radice del repository esegui `node tools/check-rows.cjs` con Node 22.12 o successivo. Verifica 60.000 file su 200 percorsi, comprese distanze, corsie, archi di salto, transizioni di quartiere e ripetibilità. Nel browser `napoliRun.getState()` restituisce stato, dimensioni del canvas e dati della partita.
+Dalla radice del repository esegui `node tools/check-rows.cjs` con Node 22.12 o successivo. Verifica 60.000 file su 200 percorsi, comprese distanze, corsie, archi di salto, transizioni di quartiere e ripetibilità. Con `node tools/check-voices.cjs` controlli anche le durate dichiarate, i collegamenti ai file, i crediti e la rotazione su 40.000 ascolti simulati. Nel browser `napoliRun.getState()` restituisce stato, dimensioni del canvas e dati della partita.
 
 Il gioco online parte da `dist/index.html`. Dopo una modifica, `python tools/build_offline.py` rigenera il file singolo e `python tools/build_offline.py --check` verifica che corrisponda ai sorgenti. Per una release, `python tools/build_offline.py --zip` genera anche `../napoli-run-lavorazione/outputs/NAPOLI-RUN.zip`. Pubblica lo ZIP e l’HTML come allegati della stessa revisione su GitHub, mantenendo i nomi per i link di download.
 
@@ -72,4 +72,4 @@ In Piazza del Plebiscito corri tra Palazzo Reale, le due statue equestri e il co
 
 ## Protagonista e abitanti
 
-Il corridore con la maglia numero 10 piega anche gomiti, ginocchia e caviglie. I dodici profili degli abitanti combinano otto volti, corporature, carnagioni, capelli e abiti. I venditori indossano il grembiule, i turisti sollevano il telefono e i guidatori siedono sul motorino con il casco. Il gioco usa modelli semplificati per le figure lontane e passa al dettaglio completo quando si avvicinano.
+Solo il numero 10 usa sezioni a 96 segmenti, articolazioni sagomate, ricci a tre strati, occhi con tre punti di luce e materiali separati per pelle e tessuto. Il numero segue le pieghe della maglia. Nella visuale di schiena il gioco evita di disegnare gli occhi e la parte nascosta del viso. I dodici profili degli abitanti combinano otto volti, corporature, carnagioni, capelli e abiti. I venditori indossano il grembiule, i turisti sollevano il telefono e i guidatori siedono sul motorino con il casco. Il gioco usa modelli semplificati per le figure lontane e passa al dettaglio completo quando si avvicinano.
