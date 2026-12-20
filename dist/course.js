@@ -2,9 +2,11 @@
 export const districtLength = 450;
 export const finishLine = districtLength * 6;
 export const lowObstacles = ['crate','pothole','pizza','rubbish','fishCrate','ball'];
+const baseSpeed=20.7, stepSpeed=4.2, stepSeconds=30, maxLevel=9;
+const topSpeed=baseSpeed+maxLevel*stepSpeed;
 export function pace(t) {
-  const level = Math.min(9,t/30);
-  return {gear:1+Math.floor(level), speed:18+level*3.5};
+  const level = Math.min(maxLevel,t/stepSeconds);
+  return {gear:1+Math.floor(level), speed:baseSpeed+level*stepSpeed};
 }
 function randomStream(seed) {
   let n = seed >>> 0;
@@ -44,9 +46,9 @@ export function course(seed, route) {
     take(){
       const at=metres, stop=Math.floor(at/districtLength), zone=route[stop%6];
       if(stop!==lastStop){beat=0;lastStop=stop;}
-      // Estimate speed at arrival, excluding temporary coffee. v² = u² + 2as.
-      const speed=Math.min(49.5,Math.sqrt(324+7*at/30));
-      const difficulty=(speed-18)/31.5;
+      // Match pace() by distance, excluding temporary espresso boosts.
+      const speed=Math.min(topSpeed,Math.sqrt(baseSpeed**2+2*stepSpeed*at/stepSeconds));
+      const difficulty=(speed-baseSpeed)/(topSpeed-baseSpeed);
       const intro=['open','weave','loft','duck'][index];
       const phrase=phrases[zone];
       const kind=intro || (beat%6<4 ? phrase[beat%6] : pick(['fork','weave','cross','loft','duck']));
@@ -66,11 +68,11 @@ export function course(seed, route) {
         const target=blocked.findIndex(l=>Math.abs(l-path)===1);
         add(random()<.7?'scooter':'ball',blocked.splice(target,1)[0],path);
       }
-      const forced=(jump||slide)&&!intro&&kind!=='fork'&&random()<.24+.55*difficulty;
+      const forced=(jump||slide)&&!intro&&kind!=='fork'&&random()<.36+.45*difficulty;
       if(kind==='weave'&&blocked[1]===previous)blocked.reverse();
       if(kind==='fork'&&blocked[0]===previous)blocked.reverse();
       const count=forced?2:kind==='open'||kind==='fork'||intro?1:
-        kind==='weave'&&random()<.6+.4*difficulty?2:1;
+        kind==='weave'&&random()<.73+.27*difficulty?2:1;
       for(const lane of blocked.slice(0,count)){
         const solid=forced||kind==='weave'||intro;
         add(solid ? (random()<.7?'scooter':'cart') : pick(obstacles[zone]),lane);
@@ -88,7 +90,7 @@ export function course(seed, route) {
         nextPower=at+speed*(23+random()*10);
       }
       // Preserve room for a complete jump and the following input even during espresso.
-      const spacing=Math.max(29,speed*(1.55-.39*difficulty+random()*.13));
+      const spacing=speed*(1.36-.25*difficulty+random()*.11);
       metres=at+spacing;
       // Do not straddle district boundaries with an order or the finish line.
       const border=(stop+1)*districtLength;

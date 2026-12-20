@@ -3,8 +3,9 @@ const assert=require('node:assert/strict');
 
 async function check(){
   const {pace,itinerary,course,lowObstacles,districtLength,finishLine}=await import('../dist/course.js');
-  assert.equal(pace(0).speed,18);
-  assert.deepEqual(pace(270),{speed:49.5,gear:10});
+  assert.equal(pace(0).speed,20.7);
+  assert.deepEqual(pace(270),{speed:58.5,gear:10});
+  assert.equal(pace(30).speed,24.9);
   assert.deepEqual(pace(540),pace(270));
   const stats={rows:0,cross:0,forced:0,arcs:0,daily:0};
   for(let seed=1;seed<=200;seed++){

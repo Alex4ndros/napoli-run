@@ -35,7 +35,7 @@ Durante la corsa il selettore grafico mostra gli FPS. Ultra mantiene la densità
 
 I motorini, le sedie e i carretti si evitano cambiando corsia. Segui le fette. Una fila arcuata segnala un salto, una fila bassa sotto il telo azzurro indica una scivolata. La freccia ambra mostra dove arriveranno il motorino o il pallone. Puoi anche saltare il pallone. Passare all’apice del salto o scivolare all’ultimo vale 125 punti base invece di 40. Schivare un motorino all’ultimo aumenta il moltiplicatore fino a ×5 per 8 secondi. Il bonus scatta al massimo una volta per fila.
 
-RITMO sale ogni 30 secondi fino a 10. La velocità base cresce da 18 a 49,5 metri di gioco al secondo in 4 minuti e mezzo. L’espresso la aumenta del 14%. Su schermi piccoli, grafica e audio sono disponibili nel menu e in pausa. Battute e avvisi restano sul bordo inferiore.
+RITMO sale ogni 30 secondi fino a 10. La velocità base cresce da 20,7 a 58,5 metri di gioco al secondo in 4 minuti e mezzo. L’espresso la aumenta del 14%. Su schermi piccoli, grafica e audio sono disponibili nel menu e in pausa. Battute e avvisi restano sul bordo inferiore.
 
 ## Potenziamenti
 

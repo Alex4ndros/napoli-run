@@ -1141,9 +1141,6 @@ function createObstacle(type,lane,z,variant=0){let g;
 }
 const sliceTemplate=slice(scene);
 sliceTemplate.scale.setScalar(1.13);
-const sliceRim=new THREE.Mesh(new THREE.TorusGeometry(.627,.026,6,24),new THREE.MeshBasicMaterial({color:0xffdb60}));
-sliceRim.position.set(0,.05,.01);sliceTemplate.add(sliceRim);
-sharedMaterials.add(sliceRim.material);
 batchStatic(sliceTemplate);scene.remove(sliceTemplate);
 for(const part of sliceTemplate.children)primitiveGeometries.add(part.geometry);
 function createCoin(lane,z,y,order){const g=sliceTemplate.clone();scene.add(g);g.position.set(lanes[lane],y,z);objects.push({type:'coin',order,lane,z,mesh:g,passed:false,baseY:y});}
@@ -1210,7 +1207,7 @@ function animateFlecks(dt){
 }
 
 let swipeStart = null;
-let state='menu',distance=0,distancePoints=0,score=0,coins=0,speed=18,lane=1,playerX=0,jumpY=0,velocityY=0,slide=0,elapsed=0,combo=0,lastNear=-20,bonus=0,power=null,powerLeft=0,zone=0,crashTime=0,toastUntil=0,countdown=0;
+let state='menu',distance=0,distancePoints=0,score=0,coins=0,speed=pace(0).speed,lane=1,playerX=0,jumpY=0,velocityY=0,slide=0,elapsed=0,combo=0,lastNear=-20,bonus=0,power=null,powerLeft=0,zone=0,crashTime=0,toastUntil=0,countdown=0;
 const assetURLs={napoletana:'./assets/audio/tarantella-napoletana.mp3',mural:'./assets/diego-mural.jpg',music:'./assets/tarantella.wav',engine:'./assets/audio/scooter-loop.mp3',market:'./assets/audio/napoli-market.mp3',horn:'./assets/audio/clacson.mp3'};
 const voiceSamples={
   "sciopero": {
@@ -1658,7 +1655,7 @@ function reset(){
   for(const o of [...objects])removeObject(o);
   particles.length=flecks.count=0;
   distance=distancePoints=score=coins=bonus=elapsed=combo=0;
-  speed=18;lane=1;playerX=jumpY=velocityY=slide=0;lastNear=-20;power=null;powerLeft=0;zone=0;
+  speed=pace(0).speed;lane=1;playerX=jumpY=velocityY=slide=0;lastNear=-20;power=null;powerLeft=0;zone=0;
   runner.position.set(0,0,PLAYER_Z);body.rotation.set(0,Math.PI,0);body.scale.set(1,1,1);
   shield.visible=auraPizza.visible=football.visible=false;
   $('powerHud').classList.add('hidden');
@@ -1928,7 +1925,7 @@ function update(dt,t){
       if(o.type==='coin'||o.type==='power'){
         o.mesh.rotation.y=Math.sin(t*2+o.lane)*.38;
         o.mesh.rotation.z=Math.sin(t*3+o.lane)*.09;
-        o.mesh.position.y=o.baseY+Math.sin(t*4+o.lane)*.08;if(power==='magnet'&&o.type==='coin'&&o.z>-16&&o.z<PLAYER_Z+2){o.mesh.position.x=lerp(o.mesh.position.x,playerX,dt*9);o.mesh.position.y=lerp(o.mesh.position.y,jumpY+1,dt*9);}const pickX=Math.abs(o.mesh.position.x-playerX);if(oldZ<=PLAYER_Z+1.5&&o.z>=PLAYER_Z-1.5&&pickX<1.15&&(o.type==='power'||Math.abs(o.mesh.position.y-(jumpY+1.05))<1.6)){if(o.type==='coin')collect(o);else{activatePower(o.key);removeObject(o);}continue;}}
+        o.mesh.position.y=o.baseY+Math.sin(t*3.6+o.lane)*(o.type==='coin'?.13:.08);if(power==='magnet'&&o.type==='coin'&&o.z>-16&&o.z<PLAYER_Z+2){o.mesh.position.x=lerp(o.mesh.position.x,playerX,dt*9);o.mesh.position.y=lerp(o.mesh.position.y,jumpY+1,dt*9);}const pickX=Math.abs(o.mesh.position.x-playerX);if(oldZ<=PLAYER_Z+1.5&&o.z>=PLAYER_Z-1.5&&pickX<1.15&&(o.type==='power'||Math.abs(o.mesh.position.y-(jumpY+1.05))<1.6)){if(o.type==='coin')collect(o);else{activatePower(o.key);removeObject(o);}continue;}}
       else{
         if(o.type==='scooter'){for(const wheel of o.mesh.userData.wheels||[])wheel.rotation.x-=dt*(o.driveSpeed||7)*3;o.mesh.rotation.z=Math.sin(t*5+o.variant)*.035;const rider=o.mesh.userData.rider;if(rider)rider.rotation.z=Math.sin(t*7+o.variant)*.045;if(!o.honked&&o.z>-22){o.honked=true;if(o.variant===2)voice('nonna');if(Math.random()<.38)sound('horn');}}
         if(power==='maradona'&&o.z>-23&&o.z<PLAYER_Z+1){burst(o.mesh.position.x,1.4,o.z,0x73e4f1,10);bonus+=80;removeObject(o);continue;}
