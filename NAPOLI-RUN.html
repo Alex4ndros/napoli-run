@@ -284,7 +284,8 @@ import {course, itinerary, districtLength, finishLine, pace, lowObstacles} from 
 const mode=$('mode');
 let daily=false, seed=0, road, recordKey='', dateKey=0, won=false;
 let celebration=0,precision=0,pausedFrom='running';
-let deliveries=0, stamps=0, rescue=false, grace=0, nearRow=-1, shiftTime=-10, cause='';
+const ordersPerRescue=10;
+let deliveries=0, rescueOrders=0, stamps=0, rescue=false, grace=0, nearRow=-1, shiftTime=-10, cause='';
 function localDay(){
   const d=new Date();
   return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
@@ -1750,14 +1751,22 @@ const voiceSamples={
 const voiceEvents={
   meme:['sciopero','giapponese','giovane','mollica','con-mollica','smollicato','pescheria','simpatia'],
   go:['annunciazione','raccomando','buongiorno','andiamo','importante','cliente','pescheria','veniamo','simpatia'],
-  near:['sei-sordo','aspetta','signorina','hai-scritto','piacere','faticata','sciopero','perche'],
-  crash:['ricordati','perche','vacche','addio','mo-segno','piacere','sciopero','io-pago'],
+  near:['sei-sordo','aspetta','signorina','hai-scritto','piacere','faticata','sciopero'],
+  crash:['ricordati','perche'],
   pizza:['che-mangiamo','io-pago','abbondiamo','insalata','giovane','con-mollica','mollica','smollicato'],
   power:['celestiale','grazia','raccomando','andiamo','vai-vai','abbondiamo','somma','ambo'],
   magnet:['malocchio','scio','grazia','aiutare','raccomando','giapponese','conosci'],
   nonna:['sei-sordo','signorina','aspetta','faticata','hai-scritto','studente','parentesi']
 };
-const rotation=voiceDeck(voiceSamples,voiceEvents);
+const deathKeys=voiceEvents.crash;
+const ordinarySamples=Object.fromEntries(Object.entries(voiceSamples).filter(([key])=>!deathKeys.includes(key)));
+const rotation=voiceDeck(ordinarySamples,voiceEvents);
+let lastDeathVoice;
+function chooseVoice(event){
+  if(event!=='crash')return rotation.choose(event);
+  const choices=deathKeys.filter(key=>key!==lastDeathVoice);
+  return choices[Math.floor(Math.random()*choices.length)];
+}
 const audio={ctx:null,enabled:true,gain:null,bgm:null,engine:null,market:null,horns:[],currentVoice:null,currentJob:null,pending:[],history:rotation.history,lastVoice:-100000,nextVoiceAt:0,gapUntil:0,lastHorn:-100000,nextTrafficHorn:0,started:false,mix:{music:.23,voices:.9,ambience:.62}};
 try{const saved=JSON.parse(localStorage.getItem('napoli-run-mix')||'null');for(const k of ['music','voices','ambience'])if(Number.isFinite(saved?.[k]))audio.mix[k]=clamp(saved[k],0,1);}catch{}
 function audioElement(url,id,loop=false){const a=new Audio(url);a.loop=loop;a.preload='auto';a.id=id;a.hidden=true;document.body.appendChild(a);return a;}
@@ -1827,13 +1836,13 @@ function pumpVoices(){
   if(audio.currentVoice||!audio.enabled||audio.mix.voices===0||state==='paused')return;
   const now=performance.now();audio.pending=audio.pending.filter(j=>j.expires>now);
   if(!audio.pending.length || (now<audio.gapUntil && audio.pending[0].event!=='preview'))return;
-  const job=audio.pending.shift(),key=rotation.choose(job.event);
+  const job=audio.pending.shift(),key=chooseVoice(job.event);
   const sample=voiceSamples[key],clip=audioElement(sample.url,'voce-'+key);
   audio.currentVoice=clip;audio.currentJob=job;audio.lastVoice=now;
   clip.onended=clip.onerror=()=>finishVoice(clip);
   clip.onplaying=()=>{
     clip.onplaying=null; // Resuming after a pause is still the same line.
-    rotation.played(key);
+    if(job.event==='crash')lastDeathVoice=key;else rotation.played(key);
     $('voiceText').textContent=sample.text;$('voiceSpeaker').textContent=sample.speaker;
     $('voiceCaption').classList.add('show');
     if(job.event==='preview' && $('sampleCaption'))$('sampleCaption').textContent=sample.speaker+' — '+sample.text;
@@ -1842,12 +1851,16 @@ function pumpVoices(){
   clip.play().then(()=>{if(audio.currentVoice===clip)applyAudioMix(true);}).catch(()=>finishVoice(clip));applyAudioMix(true);
 }
 function voice(event,priority=false){
+  if(event==='crash'){
+    audio.pending.length=0;
+    releaseVoice();audio.currentJob=null;audio.gapUntil=0;
+    $('voiceCaption').classList.remove('show');
+  }
   if(!audio.enabled||audio.mix.voices===0||state==='paused')return false;
   const now=performance.now();if(!priority&&(audio.currentVoice||(now<audio.nextVoiceAt&&event!=='meme')||now<audio.gapUntil||audio.pending.length))return false;
   if(!voiceEvents[event]&&!voiceSamples[event]&&event!=='preview')return false;
   if(audio.currentJob?.event===event||audio.pending.some(j=>j.event===event))return false;
   const lasting=event==='preview'||event==='go'||!!voiceSamples[event];const job={event,expires:event==='crash'?Infinity:now+(lasting?20000:priority?5000:3000)};
-  if(event==='crash')audio.pending.length=0;
   if(audio.pending.length>=2)audio.pending.pop();audio.pending.push(job);pumpVoices();return true;
 }
 function trafficHorn(){
@@ -1889,7 +1902,7 @@ function updateDistrict(force=false){
   $('districtIndex').textContent=`${routeStop(distance)+1} / ${route.length}`;
   document.querySelectorAll('.district-track i').forEach((e,i)=>e.classList.toggle('active',i===routeStop(distance)));
   lightDistrict(zone);
-  if(!force)toast(d.name+' · 3 ordini',1.8,false);
+  if(!force)toast(d.name,1.8,false);
 }
 let gear=1,nextJoke=12;
 function multiplier(){return (1+Math.min(combo,4))*(power==='espresso'?2:1);}
@@ -1897,7 +1910,7 @@ function hudValue(id,value){const el=$(id);if(el.textContent!==String(value))el.
 function updateHUD(){
   const progress=won?1:(distance%districtLength)/districtLength;
   $('roadProgress').style.transform='scaleX('+progress.toFixed(3)+')';
-  hudValue('orders',deliveries>=3?'✓ Consegnato':deliveries+'/3 ordini');
+  hudValue('orders',rescue?'Salvataggio pronto':rescueOrders+'/'+ordersPerRescue+' ordini');
   $('rescue').hidden=!rescue;
   if(document.body.classList.contains('protected')!==(grace>0))document.body.classList.toggle('protected',grace>0);
   score=Math.floor(distancePoints+bonus);hudValue('score',String(score).padStart(5,'0'));hudValue('distance',Math.floor(distance));hudValue('coins',coins);hudValue('multiplier','×'+multiplier());hudValue('gear','×'+gear);$('powerHud').classList.toggle('expiring',!!power&&powerLeft<=1.2);if(power){$('powerTime').style.width=(powerLeft/powerDefs[power].duration*100)+'%';}}
@@ -1913,7 +1926,7 @@ let phase=0,impact=0,buffer=0,dive=false,perfect=0,chain=0;
 function reset(){
   resetRunAudio();
   nextJoke=10+Math.random()*6;
-  celebration=precision=deliveries=stamps=grace=0;
+  celebration=precision=deliveries=rescueOrders=stamps=grace=0;
   rescue=won=false;shiftTime=-10;nearRow=-1;cause='';gear=1;
   $('toast').classList.remove('show');toastUntil=0;
   $('countdown').textContent='';
@@ -1938,7 +1951,7 @@ function pauseGame(){
     pausedFrom=state;setState('paused');showModal(`<div class="modal-eyebrow">NA TAZZULELLA ’E CAFÈ?</div><h2>UN ATTIMO DI PACE.</h2><p>Pure i motorini, ogni tanto, si fermano.</p><div id="pauseSettings"></div><button class="primary" id="resume">RIPRENDI <span>▶</span></button><button class="secondary" id="backMenu">TORNA AL MENU</button>`,false);$('pauseSettings').append(graphics.parentElement,$('audio'));$('resume').focus();$('resume').onclick=resume;$('backMenu').onclick=goMenu;}else if(state==='paused')resume();}
 function resume(){closeModal();setState(pausedFrom);last=performance.now();}
 function goMenu(){graphics.parentElement.querySelector('span').textContent='Grafica';closeModal();reset();setState('menu');$('bestMenu').textContent=best.toLocaleString('it-IT');}
-function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Segui le fette. Una fila intera vale un ordine. Completa tre ordini nella stessa tappa per guadagnare 500 punti e un salvataggio automatico. Puoi tenerne uno alla volta.</p><p>Nel Giro del giorno hai 2.700 metri per fare più punti possibile. Il percorso cambia a mezzanotte. Nella corsa libera il viaggio continua anche dopo la sesta tappa.</p><p>Segui gli archi di pizza per saltare e passa sotto il telo azzurro in scivolata. La freccia ambra anticipa lo spostamento di un motorino o di un pallone. Schiva i motorini all’ultimo per aumentare il moltiplicatore. Passa sopra un ostacolo all’apice del salto o scivola all’ultimo per guadagnare 125 punti base.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">${Object.keys(voiceSamples).length} clip con voci reali, anche in dialetto e con linguaggio esplicito. RIPROVA interrompe le battute precedenti.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a> · <a href="https://youtu.be/y7KECVpRhek" target="_blank" rel="noopener">Sciopero</a> · <a href="https://youtu.be/ztHILM9J98U" target="_blank" rel="noopener">Fanpage.it</a> · <a href="https://youtu.be/2oylmxMYHZ8" target="_blank" rel="noopener">Donato</a> · <a href="https://youtu.be/smbdp5U6tyQ" target="_blank" rel="noopener">surmacchio</a> · <a href="https://youtu.be/dckH_6ZgkQA" target="_blank" rel="noopener">Lara Rapelli</a> · <a href="https://youtu.be/K-O5TPdRSsM" target="_blank" rel="noopener">Patatine</a> · <a href="https://youtu.be/j9UDDz6OXdg" target="_blank" rel="noopener">Gigi</a> · <a href="https://youtu.be/NGrAgRsQg3k" target="_blank" rel="noopener">Simpatia</a> · <a href="https://youtu.be/IGAhH3ZWink" target="_blank" rel="noopener">La somma</a> · <a href="https://youtu.be/ujfFStAmLdE" target="_blank" rel="noopener">Il piacere</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;voice('preview',true);};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
+function instructions(){showModal(`<div class="modal-eyebrow">LA CITTÀ È TUA. PIÙ O MENO.</div><h2>STATTE ACCORTO!</h2><p>Segui le fette. Una fila intera vale un ordine. Completa ${ordersPerRescue} ordini nella stessa corsa, anche in quartieri diversi, per ottenere un salvataggio automatico. Puoi tenerne uno alla volta. Dopo averlo usato, riparti da zero. Tre ordini nella stessa tappa valgono ancora 500 punti.</p><p>Nel Giro del giorno hai 2.700 metri per fare più punti possibile. Il percorso cambia a mezzanotte. Nella corsa libera il viaggio continua anche dopo la sesta tappa.</p><p>Segui gli archi di pizza per saltare e passa sotto il telo azzurro in scivolata. La freccia ambra anticipa lo spostamento di un motorino o di un pallone. Schiva i motorini all’ultimo per aumentare il moltiplicatore. Passa sopra un ostacolo all’apice del salto o scivola all’ultimo per guadagnare 125 punti base.</p><div class="instruction-row"><b>Cambia corsia</b><span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span></div><div class="instruction-row"><b>Salta casse e buche</b><span><kbd>SPAZIO</kbd> / <kbd>W</kbd></span></div><div class="instruction-row"><b>Scivola sotto il bucato</b><span><kbd>↓</kbd> / <kbd>S</kbd></span></div><div class="instruction-row"><b>Pausa</b><span><kbd>P</kbd> / <kbd>ESC</kbd></span></div><div class="power-list">🍕 <b>Super Pizza:</b> 4 secondi di invincibilità.<br>⚽ <b>Maradona:</b> rarissimo: 3 secondi per liberare la strada.<br>☕ <b>Espresso:</b> 3,5 secondi di velocità e punti doppi.<br>🌶️ <b>Cornicello:</b> attira le fette per 5 secondi.</div><p>I bonus lampeggiano quando stanno per finire. La velocità continua a crescere: statte accorto!</p><p>Sul telefono scorri a destra o a sinistra per cambiare corsia, in alto per saltare e in basso per scivolare. Sfiora i motorini per aumentare il moltiplicatore!</p><div class="audio-mix"><b>IL SUONO DEL VICO</b><label>Musica <input id="mixMusic" type="range" min="0" max="100" aria-label="Volume musica" value="${Math.round(audio.mix.music*100)}"></label><label>Voci <input id="mixVoices" type="range" min="0" max="100" aria-label="Volume voci" value="${Math.round(audio.mix.voices*100)}"></label><label>Motorini e strada <input id="mixAmbience" type="range" min="0" max="100" aria-label="Volume ambiente" value="${Math.round(audio.mix.ambience*100)}"></label><button class="sample-button" id="sampleVoice">ASCOLTA LA PROSSIMA VOCE ♫</button><p class="audio-credits" id="sampleCaption" aria-live="polite"></p><p class="audio-credits">${Object.keys(voiceSamples).length} clip con voci reali, anche in dialetto e con linguaggio esplicito. RIPROVA interrompe le battute precedenti.<br>Fonti: <a href="https://www.youtube.com/watch?v=JfQo52M08qA" target="_blank" rel="noopener">Totò e Croccolo</a> · <a href="https://www.youtube.com/watch?v=eBP9QDSr0HI" target="_blank" rel="noopener">Troisi</a> · <a href="https://www.youtube.com/watch?v=SzrEfkjdzgw" target="_blank" rel="noopener">La lettera</a> · <a href="https://www.youtube.com/watch?v=XzM4Mbrp14U" target="_blank" rel="noopener">La Smorfia / Rai</a> · <a href="https://www.youtube.com/watch?v=jnMySGnMWV0" target="_blank" rel="noopener">L’annunciazione</a> · <a href="https://www.youtube.com/watch?v=0_KVeQpHjWY" target="_blank" rel="noopener">Sciò sciò</a> · <a href="https://youtu.be/y7KECVpRhek" target="_blank" rel="noopener">Sciopero</a> · <a href="https://youtu.be/ztHILM9J98U" target="_blank" rel="noopener">Fanpage.it</a> · <a href="https://youtu.be/2oylmxMYHZ8" target="_blank" rel="noopener">Donato</a> · <a href="https://youtu.be/smbdp5U6tyQ" target="_blank" rel="noopener">surmacchio</a> · <a href="https://youtu.be/dckH_6ZgkQA" target="_blank" rel="noopener">Lara Rapelli</a> · <a href="https://youtu.be/K-O5TPdRSsM" target="_blank" rel="noopener">Patatine</a> · <a href="https://youtu.be/j9UDDz6OXdg" target="_blank" rel="noopener">Gigi</a> · <a href="https://youtu.be/NGrAgRsQg3k" target="_blank" rel="noopener">Simpatia</a> · <a href="https://youtu.be/IGAhH3ZWink" target="_blank" rel="noopener">La somma</a> · <a href="https://youtu.be/ujfFStAmLdE" target="_blank" rel="noopener">Il piacere</a>.<br>Mercato di Porta Nolana: Arnaud Coutancier, <a href="https://freesound.org/people/arnaud%20coutancier/sounds/46298/" target="_blank" rel="noopener">CC BY-NC 3.0</a>. Gilera Runner: <a href="https://freesound.org/people/lovretta/sounds/140384/" target="_blank" rel="noopener">lovretta, CC0</a>. Clacson: <a href="https://freesound.org/people/KRAFTWERK2K1/sounds/32417/" target="_blank" rel="noopener">KRAFTWERK2K1, CC0</a>.</p></div><button class="primary" id="gotIt">AGGIO CAPITO! <span>✓</span></button>`);$('gotIt').onclick=closeModal;for(const [id,key] of [['mixMusic','music'],['mixVoices','voices'],['mixAmbience','ambience']])$(id).oninput=e=>{audio.mix[key]=Number(e.target.value)/100;syncAudio();try{localStorage.setItem('napoli-run-mix',JSON.stringify(audio.mix));}catch{}};$('sampleVoice').onclick=()=>{initAudio();if(!audio.enabled){audio.enabled=true;$('audioState').textContent='ON';$('audio').setAttribute('aria-label','Disattiva audio');syncAudio();}if(audio.currentVoice)return;voice('preview',true);};previewLabel();$('modalContent').parentElement.scrollTop=0;$('modalTitle').tabIndex=-1;$('modalTitle').focus({preventScroll:true});}
 const accident={
   ball:'Salta il pallone o cambia corsia.',laundry:'Scorri in basso per passare sotto il bucato.',
   cart:'Evita il carretto cambiando corsia.',chair:'Spostati di lato per evitare la sedia.',
@@ -2008,10 +2021,13 @@ function collect(o){
   if(--o.order.left===0&&!o.order.miss){
     perfect++;deliveries++;chain=Math.min(5,chain+1);
     const reward=100*chain*multiplier();bonus+=reward;
-    if(deliveries===3){
-      const hadRescue=rescue;
-      stamps++;rescue=true;bonus+=500;
-      toast(hadRescue?'Tappa servita · +500':'Tappa servita · +500 e un salvataggio',1.6,false);
+    if(deliveries===3){stamps++;bonus+=500;}
+    if(!rescue&&++rescueOrders===ordersPerRescue){
+      rescue=true;rescueOrders=0;
+      toast(deliveries===3?'Tappa servita · +500 e un salvataggio':'Salvataggio ottenuto!',1.6,false);
+      sound('power');
+    }else if(deliveries===3){
+      toast('Tappa servita · +500',1.6,false);
       sound('power');
     }else if(grace<=0)toast('Ordine ×'+chain+'   +'+reward,.86,false);
     tone(660,.14,'sine',.13,.065);tone(990,.2,'sine',.13,.15);
@@ -2162,7 +2178,7 @@ function update(dt,t){
     waterMap.offset.y=(waterMap.offset.y+dt*.011)%1;
   }
   if(toastUntil&&performance.now()>toastUntil){toastUntil=0;$('toast').classList.remove('show');}
-  if(state==='countdown'){countdown-=dt;$('countdown').textContent=countdown>1.6?'3':countdown>.8?'2':countdown>0?'1':'VAI!';if(countdown<=-.35){$('countdown').textContent='';setState('running');toast('Segui le fette · 3 ordini per un salvataggio',2.2,false);}}
+  if(state==='countdown'){countdown-=dt;$('countdown').textContent=countdown>1.6?'3':countdown>.8?'2':countdown>0?'1':'VAI!';if(countdown<=-.35){$('countdown').textContent='';setState('running');toast('Segui le fette · '+ordersPerRescue+' ordini per un salvataggio',2.2,false);}}
   const isMoving=state==='running';
   if(isMoving){elapsed+=dt;const band=pace(elapsed);
     if(band.gear!==gear){gear=band.gear;toast('RITMO ×'+gear,1.15,false);}

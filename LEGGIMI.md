@@ -17,7 +17,7 @@ Per il sorgente separato, servi la cartella `dist` con un server HTTP statico. N
 - **Corsa libera**. Scegli il primo quartiere. A ogni tentativo cambiano il percorso e le cinque tappe successive. Dopo sei tappe la corsa continua.
 - **Giro del giorno**. Stesse sei tappe, ostacoli, fette e bonus per chiunque giochi nella stessa data locale. Il traguardo a 2.700 m vale 1.500 punti. Il record giornaliero è separato da quello della corsa libera. **Copia risultato** prepara un testo da condividere a mano, senza inviarlo.
 
-Ogni quartiere dura 450 m. La linea sotto il nome avanza durante la tappa. Al terzo ordine completo della tappa guadagni 500 punti e una protezione indicata dal cuore. Al primo urto la consumi e hai 1,6 secondi per riprenderti. La protezione si conserva tra tappe, fino a un massimo di una. Il contatore degli ordini di tappa riparte da zero a ogni cambio di quartiere.
+Ogni quartiere dura 450 m. La linea sotto il nome avanza durante la tappa. Al terzo ordine completo della tappa guadagni ancora 500 punti. Il salvataggio si ottiene ogni 10 ordini completi nella stessa corsa, anche in quartieri diversi. Il cuore indica che ne hai uno pronto: non puoi accumularne altri e il conteggio riparte da zero dopo averlo usato. Al primo urto la protezione si consuma e hai 1,6 secondi per riprenderti.
 
 ## Ordini e grafica
 
@@ -50,7 +50,7 @@ La prima opportunità si presenta nella prima fila a partire da 355 m. Le altre 
 
 Tarantella originale in 6/8, con mandolino, fisarmonica, basso e tamburello sintetizzati. **44 registrazioni umane** di 2–8 secondi. Totò, Peppino De Filippo, Carlo Croccolo, Massimo Troisi e La Smorfia si alternano alle voci di strada, allo sciopero, all’intervista di Fanpage, al vocale delle patatine e alle diverse risposte e chiamate di Donato e Gigi. Alcune battute contengono espressioni volgari.
 
-Il gioco mescola i campioni privilegiando le reazioni adatte alla situazione e le voci meno usate. Tra due ascolti della stessa clip passano almeno 20 altre battute, anche con RIPROVA e nelle anteprime. La cronologia dura finché la pagina rimane aperta. RIPROVA interrompe il dialogo e svuota la coda. Pausa e ♫ OFF sospendono la voce. Nelle istruzioni puoi ascoltare la prossima clip.
+Il gioco mescola i campioni privilegiando le reazioni adatte alla situazione e le voci meno usate. Tra due ascolti della stessa clip ordinaria passano almeno 20 altre battute ordinarie, anche con RIPROVA e nelle anteprime. Al game over la battuta in corso si interrompe e partono a rotazione soltanto «Ricordati che devi morire» e «Ma perché devo morire io?». La cronologia dura finché la pagina rimane aperta. RIPROVA interrompe il dialogo e svuota la coda. Pausa e ♫ OFF sospendono la voce. Nelle istruzioni puoi ascoltare la prossima clip.
 
 Nuovo motore reale di un **Gilera Runner SP50 a due tempi**, più presente e dinamico all’avvicinarsi degli scooter, ambiente del mercato di Porta Nolana e clacson registrati occasionali, distanziati di almeno 4,5 secondi. Musica e rumori si abbassano mentre parla qualcuno. Tre regolazioni separate per musica, voci e strada, salvate localmente. Three.js r169 incluso con licenza MIT; fonti, intervalli dei campioni e attribuzioni in `ASSETS.md`.
 

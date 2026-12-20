@@ -8,7 +8,7 @@ Su Android apri il primo link per giocare subito. Per giocare senza rete, scaric
 
 Scegli **Giro del giorno**. Avete lo stesso percorso di 2.700 metri se sui vostri dispositivi è impostata la stessa data. Alla fine premi **Copia risultato** per confrontare i punti. Non serve un account.
 
-In **Corsa libera** scegli la partenza e continua oltre il sesto quartiere. Segui le fette, salta lungo gli archi e scivola sotto i teli azzurri. Tre ordini in una tappa valgono un salvataggio automatico.
+In **Corsa libera** scegli la partenza e continua oltre il sesto quartiere. Segui le fette, salta lungo gli archi e scivola sotto i teli azzurri. Dieci ordini completi nella stessa corsa, anche in quartieri diversi, valgono un salvataggio automatico.
 
 Un gioco 3D di Alessandro (Alex4ndros), sviluppato con OpenAI Codex. [Comandi, regole e sviluppo](LEGGIMI.md) · [Ultima versione](https://github.com/Alex4ndros/napoli-run/releases/latest)
 

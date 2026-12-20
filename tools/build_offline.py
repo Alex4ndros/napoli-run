@@ -23,8 +23,8 @@ def build():
     game = (DIST / "game.js").read_bytes().decode("utf-8")
     game = re.sub(r"""(?P<quote>['"])\./(?P<path>(?:(?:assets|vendor)/[^'"]+|(?:characters|course|voices)\.js))(?P=quote)""", embed, game)
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{css}</style>")
-    html = html.replace('<script type="module" src="game.js"></script>',
-                        f'<script type="module">{game}</script>')
+    html = re.sub(r'<script type="module" src="game\.js(?:\?v=[^" ]+)?"></script>',
+                  lambda _: f'<script type="module">{game}</script>', html, count=1)
     return html.encode("utf-8")
 
 
